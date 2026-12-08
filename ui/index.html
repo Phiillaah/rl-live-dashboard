@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rocket League Live Dashboard</title>
+  <style>
+    :root {
+      --bg: #070a11;
+      --bg-card: rgba(16, 22, 35, 0.88);
+      --bg-card-2: rgba(22, 30, 48, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --dim: #55647c;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.13);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --orange: #f97316;
+      --accent: #c064ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    body {
+      background-image:
+        radial-gradient(620px circle at 14% 12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+        radial-gradient(500px circle at 88% 85%, rgba(59, 130, 246, 0.09), transparent 65%);
+      transition: background-image 0.5s ease;
+    }
+
+    .app {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 16px 20px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 10px currentColor;
+    }
+    .brand-dot.online { background: var(--green); color: var(--green); animation: pulseDot 2s infinite; }
+    .brand-dot.match { background: var(--orange); color: var(--orange); animation: pulseDot 1.2s infinite; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .status-pill.online { background: var(--green-bg); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+    .status-pill.match { background: rgba(249, 115, 22, 0.16); color: var(--orange); border-color: rgba(249, 115, 22, 0.4); }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mode-tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab:hover { color: var(--text); border-color: var(--border-strong); background: rgba(255,255,255,0.04); }
+    .mode-tab.active {
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.11); border-color: var(--border-strong); }
+    .btn.primary {
+      background: color-mix(in srgb, var(--accent) 25%, transparent);
+      border-color: var(--accent);
+    }
+    .btn.danger:hover { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Hero Rank Card */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 22px 18px 18px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 260px;
+      height: 180px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
+      pointer-events: none;
+    }
+
+    .rank-icon-wrap {
+      position: relative;
+      width: 156px;
+      height: 106px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+    .rank-icon-wrap img {
+      width: 150px;
+      height: 100px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 55%, transparent));
+    }
+    .rank-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+    .rank-div {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .mmr-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .mmr-value {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .delta-pill {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .delta-pill.pos { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
+    .delta-pill.neg { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+    .delta-pill.neu { background: rgba(148,163,184,0.12); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Progress to next rank */
+    .next-rank {
+      width: 100%;
+      margin-top: 14px;
+    }
+    .next-rank-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #ffffff);
+      transition: width 0.35s ease;
+    }
+
+    /* W/L & Session Stats */
+    .wl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-top: 16px;
+    }
+    .stat-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+
+    .streak-bar {
+      margin-top: 12px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .avg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 12px;
+    }
+    .avg-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .avg-item strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .avg-item span { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+    /* Modes Overview Card */
+    .modes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-row:hover { border-color: var(--border-strong); transform: translateX(2px); }
+    .mode-row.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-card-2)); }
+    .mode-left { display: flex; align-items: center; gap: 10px; }
+    .mode-left img { width: 34px; height: 34px; object-fit: contain; }
+    .mode-name { font-size: 13px; font-weight: 700; }
+    .mode-sub { font-size: 11px; color: var(--muted); }
+    .mode-right { text-align: right; font-variant-numeric: tabular-nums; }
+    .mode-mmr { font-size: 16px; font-weight: 800; }
+    .mode-wl { font-size: 11px; color: var(--muted); }
+
+    /* Live Match Panel */
+    .live-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(15,23,42,0.5) 50%, rgba(249,115,22,0.16));
+      border: 1px solid var(--border);
+    }
+    .team-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .team-box.orange { justify-content: flex-end; }
+    .team-label { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .team-box.blue .team-label { color: #60a5fa; }
+    .team-box.orange .team-label { color: #fb923c; }
+    .team-score { font-size: 42px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .clock-box { text-align: center; }
+    .clock-val { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+    .clock-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .ot-badge {
+      display: inline-block;
+      background: var(--orange);
+      color: #000;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .boost-card, .ball-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .boost-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .boost-top strong { color: #fbbf24; font-size: 14px; }
+    .boost-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .boost-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.12s linear; }
+    .ball-card { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .ball-card strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .ball-card span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* Scoreboard Table */
+    .sb-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .sb-table th {
+      text-align: right;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-table th:first-child, .sb-table td:first-child { text-align: left; }
+    .sb-table td {
+      text-align: right;
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-variant-numeric: tabular-nums;
+    }
+    .sb-row-blue td:first-child { border-left: 3px solid var(--blue); }
+    .sb-row-orange td:first-child { border-left: 3px solid var(--orange); }
+    .sb-row-me { background: rgba(255,255,255,0.07); font-weight: 700; }
+
+    .idle-live {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Chart */
+    .chart-wrap {
+      width: 100%;
+      height: 155px;
+    }
+
+    /* Match History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 245px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .history-list::-webkit-scrollbar { width: 5px; }
+    .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+
+    .h-row {
+      display: grid;
+      grid-template-columns: 54px 56px 76px 1fr 70px 44px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge-wl {
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 0;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+    }
+    .badge-wl.w { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
+    .badge-wl.l { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 440px;
+      max-width: 92vw;
+      background: #101624;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .field input[type="text"], .field input[type="number"] {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .mmr-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="brand">
+        <span id="status-dot" class="brand-dot"></span>
+        <span class="brand-title">Rocket League Live</span>
+        <span id="status-pill" class="status-pill">WARTE AUF ROCKET LEAGUE</span>
+      </div>
+
+      <div class="mode-tabs" id="mode-tabs"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="btn-mmr">MMR anpassen</button>
+        <button class="btn danger" id="btn-reset">Session Reset</button>
+        <button class="btn" id="btn-settings">Optionen</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="grid">
+      <!-- Left Column: Hero + Modes -->
+      <div class="col">
+        <div class="card hero">
+          <div class="rank-icon-wrap">
+            <img id="hero-icon" src="/ranks/tier_17.png" alt="Rank" />
+          </div>
+          <div id="hero-rank" class="rank-name">Champion II</div>
+          <div id="hero-div" class="rank-div">Div III</div>
+
+          <div class="mmr-row">
+            <div id="hero-mmr" class="mmr-value">1268</div>
+            <div id="hero-delta" class="delta-pill neu">0 MMR</div>
+          </div>
+
+          <div class="next-rank">
+            <div class="next-rank-labels">
+              <span id="next-rank-left">Rang-Fortschritt</span>
+              <span id="next-rank-right">—</span>
+            </div>
+            <div class="bar-bg"><div id="next-rank-bar" class="bar-fill" style="width: 50%"></div></div>
+          </div>
+
+          <div class="wl-grid">
+            <div class="stat-box">
+              <div id="stat-wins" class="stat-val c-green">0</div>
+              <div class="stat-lbl">Siege</div>
+            </div>
+            <div class="stat-box">
+              <div id="stat-losses" class="stat-val c-red">0</div>
+              <div class="stat-lbl">Niederl.</div>
+            </div>
+            <div class="stat-box">
+              <div id="stat-wr" class="stat-val">0%</div>
+              <div class="stat-lbl">Winrate</div>
+            </div>
+          </div>
+
+          <div class="streak-bar">
+            <span style="color:var(--muted)">Aktuelle Serie</span>
+            <strong id="stat-streak">Noch keine Spiele</strong>
+          </div>
+
+          <div class="avg-grid">
+            <div class="avg-item"><strong id="avg-goals">0.0</strong><span>Ø Tore</span></div>
+            <div class="avg-item"><strong id="avg-assists">0.0</strong><span>Ø Assists</span></div>
+            <div class="avg-item"><strong id="avg-saves">0.0</strong><span>Ø Saves</span></div>
+            <div class="avg-item"><strong id="avg-pts">0</strong><span>Ø Punkte</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Deine Ranked-Modi</span>
+            <span style="font-weight:500; text-transform:none; letter-spacing:0">Klick zum Wechseln</span>
+          </div>
+          <div id="modes-list" class="modes-list"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Match + Chart + History -->
+      <div class="col">
+        <div class="card">
+          <div class="card-title">
+            <span>Live-Match</span>
+            <span id="live-arena" style="color:var(--text)">—</span>
+          </div>
+          <div id="live-content"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Session MMR-Verlauf</span>
+            <span id="chart-subtitle" style="color:var(--muted)">Start: —</span>
+          </div>
+          <div id="chart-wrap" class="chart-wrap"></div>
+        </div>
+
+        <div class="card" style="flex:1; display:flex; flex-direction:column;">
+          <div class="card-title">
+            <span>Heutige Match-Historie</span>
+            <span id="history-count">0 Spiele</span>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: MMR anpassen -->
+  <div id="modal-mmr" class="modal-backdrop">
+    <div class="modal">
+      <h3>MMR pro Modus anpassen</h3>
+      <div id="mmr-edit-grid" class="mmr-edit-grid"></div>
+      <div class="modal-footer">
+        <button class="btn" id="mmr-cancel">Abbrechen</button>
+        <button class="btn primary" id="mmr-save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Einstellungen -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal">
+      <h3>Optionen & Test</h3>
+      <div class="field">
+        <label>Dein Rocket League Spielername (leer = automatische Erkennung)</label>
+        <input id="inp-player" type="text" placeholder="Wird im 1. Match automatisch erkannt" />
+      </div>
+      <div class="field" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <label style="margin:0;">Mit Windows starten (Autostart)</label>
+        <input id="inp-autostart" type="checkbox" style="width:18px; height:18px; accent-color:var(--accent);" />
+      </div>
+      <div class="field" style="padding-top:8px; border-top:1px solid var(--border);">
+        <label>Dashboard testen (simuliert ein Match)</label>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="btn-sim-win" style="flex:1; color:var(--green);">+ Test-Sieg (+9)</button>
+          <button class="btn" id="btn-sim-loss" style="flex:1; color:var(--red);">+ Test-Niederlage (-9)</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="set-cancel">Schließen</button>
+        <button class="btn primary" id="set-save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Erststart-Einrichtung -->
+  <div id="modal-setup" class="modal-backdrop">
+    <div class="modal" style="width:480px;">
+      <h3>Willkommen beim Rocket League Live Dashboard</h3>
+      <div id="setup-api-box" style="font-size:12px; padding:10px 12px; border-radius:10px; margin-bottom:14px; background:var(--green-bg); border:1px solid rgba(34,197,94,0.35); color:#bbf7d0;">
+        Rocket League Stats-API automatisch geprüft.
+      </div>
+      <div class="field">
+        <label>Dein Rocket League Name (optional – wird sonst im 1. Match erkannt)</label>
+        <input id="setup-player" type="text" placeholder="z. B. DeinEpicName" />
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin: 8px 0 10px;">
+        Trage einmalig dein aktuelles MMR pro Modus ein (siehst du im Spiel oder auf Tracker.gg). Ab dann zählt das Dashboard Siege, Niederlagen & MMR automatisch live mit:
+      </p>
+      <div class="mmr-edit-grid">
+        <div class="field"><label>2v2 Doubles MMR</label><input id="setup-2v2" type="number" value="800" min="0" max="3500" /></div>
+        <div class="field"><label>3v3 Standard MMR</label><input id="setup-3v3" type="number" value="800" min="0" max="3500" /></div>
+        <div class="field"><label>1v1 Duel MMR</label><input id="setup-1v1" type="number" value="600" min="0" max="3500" /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn primary" id="setup-save" style="width:100%; padding:10px; font-size:13px;">Einrichtung abschließen & starten</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastState = null;
+    let setupShownOnce = false;
+
+    async function apiPost(path, body = {}) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      render(data);
+      return data;
+    }
+
+    function renderChart(history, accent) {
+      const wrap = document.getElementById("chart-wrap");
+      if (!history || history.length < 2) {
+        wrap.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;">Spiele dein erstes Match, um die MMR-Verlaufskurve zu sehen.</div>`;
+        return;
+      }
+      const W = 760, H = 150, padL = 46, padR = 18, padT = 16, padB = 22;
+      const minV = Math.min(...history) - 10;
+      const maxV = Math.max(...history) + 10;
+      const span = Math.max(1, maxV - minV);
+
+      const pts = history.map((v, i) => {
+        const x = padL + (i / (history.length - 1)) * (W - padL - padR);
+        const y = padT + (1 - (v - minV) / span) * (H - padT - padB);
+        return { x, y, v };
+      });
+
+      const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const areaD = `${lineD} L${pts[pts.length - 1].x.toFixed(1)},${H - padB} L${pts[0].x.toFixed(1)},${H - padB} Z`;
+      const startY = pts[0].y;
+
+      const circles = pts.map((p, i) => {
+        const col = i === 0 ? "#94a3b8" : (p.v >= pts[i - 1].v ? "#22c55e" : "#ef4444");
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${col}" stroke="#070a11" stroke-width="1.5"/>`;
+      }).join("");
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="mmrGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${startY.toFixed(1)}" x2="${W - padR}" y2="${startY.toFixed(1)}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="4 4"/>
+          <text x="6" y="${padT + 6}" fill="#8b9bb4" font-size="11">${Math.round(maxV)}</text>
+          <text x="6" y="${H - padB}" fill="#8b9bb4" font-size="11">${Math.round(minV)}</text>
+          <path d="${areaD}" fill="url(#mmrGrad)"/>
+          <path d="${lineD}" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          ${circles}
+        </svg>
+      `;
+    }
+
+    function renderLive(state) {
+      const box = document.getElementById("live-content");
+      const arenaEl = document.getElementById("live-arena");
+      const live = state.live;
+
+      if (!state.in_match) {
+        arenaEl.textContent = state.rl_connected ? "Im Menü / Training" : "Offline";
+        box.innerHTML = `
+          <div class="idle-live">
+            <div>
+              <strong style="color:var(--text); display:block; margin-bottom:3px;">
+                ${state.rl_connected ? "Mit Rocket League verbunden – bereit fürs nächste Match" : "Warte auf Rocket League..."}
+              </strong>
+              <span>Sobald du ein Match betrittst, erscheinen hier live Spielstand, Boost, Ballgeschwindigkeit und Scoreboard.</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      arenaEl.textContent = live.arena || "Live Match";
+      const bluePlayers = (live.players || []).filter(p => p.team === 0);
+      const orangePlayers = (live.players || []).filter(p => p.team === 1);
+
+      const renderRows = (arr, cls) => arr.map(p => `
+        <tr class="${cls} ${p.is_me ? "sb-row-me" : ""}">
+          <td>${p.name}${p.is_me ? " ★" : ""}</td>
+          <td>${p.score}</td>
+          <td>${p.goals}</td>
+          <td>${p.assists}</td>
+          <td>${p.saves}</td>
+          <td>${p.shots}</td>
+          <td>${p.demos}</td>
+          <td style="color:#fbbf24">${p.boost}</td>
+        </tr>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="live-header">
+          <div class="team-box blue">
+            <span class="team-label">Blau ${live.my_team === 0 ? "(Du)" : ""}</span>
+            <span class="team-score" style="color:#60a5fa">${live.blue}</span>
+          </div>
+          <div class="clock-box">
+            ${live.overtime ? `<div class="ot-badge">OVERTIME</div>` : ""}
+            <div class="clock-val">${live.clock}</div>
+            <div class="clock-sub">${state.active_mode_label}</div>
+          </div>
+          <div class="team-box orange">
+            <span class="team-score" style="color:#fb923c">${live.orange}</span>
+            <span class="team-label">${live.my_team === 1 ? "(Du) " : ""}Orange</span>
+          </div>
+        </div>
+
+        <div class="telemetry-bar">
+          <div class="boost-card">
+            <div class="boost-top">
+              <span>DEIN BOOST</span>
+              <strong>${live.my_boost}</strong>
+            </div>
+            <div class="boost-track">
+              <div class="boost-fill" style="width:${Math.min(100, Math.max(0, live.my_boost))}%"></div>
+            </div>
+          </div>
+          <div class="ball-card">
+            <strong>${live.ball_speed} <span style="font-size:12px;color:var(--muted)">km/h</span></strong>
+            <span>Ball-Speed</span>
+          </div>
+        </div>
+
+        <table class="sb-table">
+          <thead>
+            <tr>
+              <th>Spieler</th><th>Pts</th><th>Tore</th><th>Ast</th><th>Saves</th><th>Schüsse</th><th>Demos</th><th>Boost</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${renderRows(bluePlayers, "sb-row-blue")}
+            ${renderRows(orangePlayers, "sb-row-orange")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function render(state) {
+      lastState = state;
+      const cur = state.current;
+      const rank = cur.rank;
+      document.documentElement.style.setProperty("--accent", rank.color || "#c064ff");
+
+      // Erststart-Modal automatisch öffnen, falls noch nicht eingerichtet
+      if (!state.setup_done && !setupShownOnce) {
+        setupShownOnce = true;
+        const apiBox = document.getElementById("setup-api-box");
+        if (state.api_status === "activated_now") {
+          apiBox.innerHTML = "✅ <strong>Rocket League Stats-API wurde automatisch aktiviert!</strong><br>Falls Rocket League gerade läuft, starte das Spiel bitte einmal neu.";
+        } else if (state.api_status === "already_active") {
+          apiBox.innerHTML = "✅ <strong>Rocket League Stats-API ist bereits aktiv und startklar!</strong>";
+        } else {
+          apiBox.style.background = "rgba(249,115,22,0.14)";
+          apiBox.style.borderColor = "rgba(249,115,22,0.4)";
+          apiBox.style.color = "#fed7aa";
+          apiBox.innerHTML = "⚠️ Rocket-League-Ordner noch nicht gefunden – starte Rocket League einmal, dann aktiviert das Dashboard die API automatisch.";
+        }
+        document.getElementById("modal-setup").classList.add("open");
+      }
+
+      // Status
+      const dot = document.getElementById("status-dot");
+      const pill = document.getElementById("status-pill");
+      if (state.in_match) {
+        dot.className = "brand-dot match";
+        pill.className = "status-pill match";
+        pill.textContent = `IN MATCH · ${state.active_mode_label.toUpperCase()}`;
+      } else if (state.rl_connected) {
+        dot.className = "brand-dot online";
+        pill.className = "status-pill online";
+        pill.textContent = "ROCKET LEAGUE VERBUNDEN";
+      } else {
+        dot.className = "brand-dot";
+        pill.className = "status-pill";
+        pill.textContent = "WARTE AUF ROCKET LEAGUE";
+      }
+
+      // Mode Tabs
+      const tabsEl = document.getElementById("mode-tabs");
+      const tabKeys = ["1v1", "2v2", "3v3", "hoops", "rumble", "dropshot", "snowday", "tournament"];
+      tabsEl.innerHTML = tabKeys.map(k => `
+        <button class="mode-tab ${k === state.active_mode ? "active" : ""}" onclick="apiPost('/api/set_mode',{mode:'${k}'})">
+          ${k.toUpperCase()}
+        </button>
+      `).join("");
+
+      // Hero
+      const tier = Math.max(1, Math.min(22, rank.tier || 1));
+      document.getElementById("hero-icon").src = `/ranks/tier_${tier}.png`;
+      document.getElementById("hero-rank").textContent = rank.name;
+      document.getElementById("hero-div").textContent = rank.div_str || "MAX RANK";
+      document.getElementById("hero-mmr").textContent = cur.mmr;
+
+      const dEl = document.getElementById("hero-delta");
+      if (cur.delta > 0) { dEl.textContent = `+${cur.delta} MMR`; dEl.className = "delta-pill pos"; }
+      else if (cur.delta < 0) { dEl.textContent = `${cur.delta} MMR`; dEl.className = "delta-pill neg"; }
+      else { dEl.textContent = "0 MMR"; dEl.className = "delta-pill neu"; }
+
+      // Next Rank Progress
+      if (rank.next_mmr) {
+        const need = Math.max(0, rank.next_mmr - cur.mmr);
+        const pct = Math.max(4, Math.min(100, ((cur.mmr - rank.min_mmr) / Math.max(1, rank.next_mmr - rank.min_mmr)) * 100));
+        document.getElementById("next-rank-left").textContent = `Nächster Rang bei ${rank.next_mmr}`;
+        document.getElementById("next-rank-right").textContent = `noch ${need} MMR`;
+        document.getElementById("next-rank-bar").style.width = `${pct}%`;
+      } else {
+        document.getElementById("next-rank-left").textContent = "Supersonic Legend";
+        document.getElementById("next-rank-right").textContent = "MAX";
+        document.getElementById("next-rank-bar").style.width = "100%";
+      }
+
+      // W/L/WR & Streak & Avg
+      document.getElementById("stat-wins").textContent = cur.wins;
+      document.getElementById("stat-losses").textContent = cur.losses;
+      document.getElementById("stat-wr").textContent = `${cur.winrate}%`;
+
+      const sEl = document.getElementById("stat-streak");
+      if (cur.streak > 0) {
+        sEl.textContent = `🔥 ${cur.streak} ${cur.streak === 1 ? "Sieg" : "Siege"} in Folge`;
+        sEl.style.color = "var(--green)";
+      } else if (cur.streak < 0) {
+        const n = Math.abs(cur.streak);
+        sEl.textContent = `❄️ ${n} ${n === 1 ? "Niederlage" : "Niederlagen"} in Folge`;
+        sEl.style.color = "var(--red)";
+      } else {
+        sEl.textContent = "Noch keine Spiele";
+        sEl.style.color = "var(--muted)";
+      }
+
+      document.getElementById("avg-goals").textContent = cur.avg.goals.toFixed(1);
+      document.getElementById("avg-assists").textContent = cur.avg.assists.toFixed(1);
+      document.getElementById("avg-saves").textContent = cur.avg.saves.toFixed(1);
+      document.getElementById("avg-pts").textContent = cur.avg.pts;
+
+      // Modes List
+      const mList = document.getElementById("modes-list");
+      mList.innerHTML = Object.entries(state.modes).map(([k, m]) => `
+        <div class="mode-row ${k === state.active_mode ? "active" : ""}" onclick="apiPost('/api/set_mode',{mode:'${k}'})">
+          <div class="mode-left">
+            <img src="/ranks/tier_${Math.max(1, Math.min(22, m.rank.tier))}.png" alt="${m.rank.name}"/>
+            <div>
+              <div class="mode-name">${m.label}</div>
+              <div class="mode-sub">${m.rank.name} ${m.rank.div_str}</div>
+            </div>
+          </div>
+          <div class="mode-right">
+            <div class="mode-mmr">${m.mmr}</div>
+            <div class="mode-wl">
+              <span class="c-green">${m.wins}W</span> / <span class="c-red">${m.losses}L</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // Live Match
+      renderLive(state);
+
+      // Chart
+      document.getElementById("chart-subtitle").textContent = `Start: ${cur.start_mmr} · Aktuell: ${cur.mmr}`;
+      renderChart(cur.mmr_history, rank.color || "#c064ff");
+
+      // Match History
+      const hList = document.getElementById("history-list");
+      document.getElementById("history-count").textContent = `${state.matches.length} ${state.matches.length === 1 ? "Spiel" : "Spiele"}`;
+      if (!state.matches.length) {
+        hList.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 4px;">Heute noch keine abgeschlossenen Ranked-Matches aufgezeichnet.</div>`;
+      } else {
+        hList.innerHTML = state.matches.map(m => `
+          <div class="h-row">
+            <span class="badge-wl ${m.won ? "w" : "l"}">${m.won ? "WIN" : "LOSS"}</span>
+            <span style="color:var(--muted);font-weight:700">${m.mode.toUpperCase()}</span>
+            <strong style="font-size:13px">${m.score}</strong>
+            <span style="color:var(--muted)">${m.goals}T · ${m.assists}A · ${m.saves}S · ${m.score_pts} Pts</span>
+            <span style="font-weight:800; color:${m.delta >= 0 ? "var(--green)" : "var(--red)"}; text-align:right">
+              ${m.delta >= 0 ? "+" : ""}${m.delta} MMR
+            </span>
+            <span style="color:var(--dim);text-align:right">${m.time}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    // Modals
+    const modalMmr = document.getElementById("modal-mmr");
+    const modalSet = document.getElementById("modal-settings");
+
+    document.getElementById("btn-mmr").onclick = () => {
+      if (!lastState) return;
+      const grid = document.getElementById("mmr-edit-grid");
+      grid.innerHTML = Object.entries(lastState.modes).map(([k, m]) => `
+        <div class="field">
+          <label>${m.label}</label>
+          <input type="number" data-mode="${k}" value="${m.mmr}" min="0" max="3500" />
+        </div>
+      `).join("");
+      modalMmr.classList.add("open");
+    };
+    document.getElementById("mmr-cancel").onclick = () => modalMmr.classList.remove("open");
+    document.getElementById("mmr-save").onclick = async () => {
+      const inputs = document.querySelectorAll("#mmr-edit-grid input");
+      for (const inp of inputs) {
+        const m = inp.dataset.mode;
+        const v = parseInt(inp.value, 10);
+        if (!isNaN(v) && lastState.modes[m] && v !== lastState.modes[m].mmr) {
+          await apiPost("/api/set_mmr", { mode: m, mmr: v });
+        }
+      }
+      modalMmr.classList.remove("open");
+    };
+
+    document.getElementById("btn-reset").onclick = () => {
+      if (confirm("Session-Siege, Niederlagen und heutigen Verlauf zurücksetzen? (Dein MMR bleibt erhalten)")) {
+        apiPost("/api/reset_session", {});
+      }
+    };
+
+    document.getElementById("btn-settings").onclick = () => {
+      if (!lastState) return;
+      document.getElementById("inp-player").value = lastState.player_name || "";
+      document.getElementById("inp-autostart").checked = !!lastState.autostart;
+      modalSet.classList.add("open");
+    };
+    document.getElementById("set-cancel").onclick = () => modalSet.classList.remove("open");
+    document.getElementById("set-save").onclick = async () => {
+      await apiPost("/api/settings", {
+        player_name: document.getElementById("inp-player").value,
+        autostart: document.getElementById("inp-autostart").checked,
+      });
+      modalSet.classList.remove("open");
+    };
+
+    document.getElementById("setup-save").onclick = async () => {
+      await apiPost("/api/complete_setup", {
+        player_name: document.getElementById("setup-player").value,
+        mmrs: {
+          "2v2": parseInt(document.getElementById("setup-2v2").value, 10) || 800,
+          "3v3": parseInt(document.getElementById("setup-3v3").value, 10) || 800,
+          "1v1": parseInt(document.getElementById("setup-1v1").value, 10) || 600,
+        },
+      });
+      document.getElementById("modal-setup").classList.remove("open");
+    };
+
+    document.getElementById("btn-sim-win").onclick = () => apiPost("/api/sim_match", { won: true });
+    document.getElementById("btn-sim-loss").onclick = () => apiPost("/api/sim_match", { won: false });
+
+    // Live Polling (4x pro Sekunde über localhost -> ~0% CPU)
+    async function poll() {
+      try {
+        const res = await fetch("/api/state");
+        if (res.ok) render(await res.json());
+      } catch (e) {}
+    }
+    poll();
+    setInterval(poll, 300);
+  </script>
+</body>
+</html>
