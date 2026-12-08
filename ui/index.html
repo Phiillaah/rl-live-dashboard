@@ -18,6 +18,8 @@
       --green-bg: rgba(34, 197, 94, 0.13);
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
       --blue: #3b82f6;
       --orange: #f97316;
       --accent: #c064ff;
@@ -43,14 +45,14 @@
     .app {
       max-width: 1500px;
       margin: 0 auto;
-      padding: 16px 20px 20px;
+      padding: 14px 20px 20px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* Header */
+    /* Topbar */
     .topbar {
       display: flex;
       align-items: center;
@@ -64,74 +66,54 @@
       backdrop-filter: blur(12px);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--muted);
-      box-shadow: 0 0 10px currentColor;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--muted); box-shadow: 0 0 10px currentColor;
     }
     .brand-dot.online { background: var(--green); color: var(--green); animation: pulseDot 2s infinite; }
     .brand-dot.match { background: var(--orange); color: var(--orange); animation: pulseDot 1.2s infinite; }
-
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.85); }
     }
-
-    .brand-title {
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      font-size: 14px;
-      text-transform: uppercase;
-    }
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 13px; text-transform: uppercase; }
     .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.12);
-      color: var(--muted);
-      border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12); color: var(--muted); border: 1px solid var(--border);
     }
     .status-pill.online { background: var(--green-bg); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
     .status-pill.match { background: rgba(249, 115, 22, 0.16); color: var(--orange); border-color: rgba(249, 115, 22, 0.4); }
 
-    .mode-tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .mode-tab {
-      background: transparent;
+    /* Main View Tabs */
+    .view-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .view-tab {
+      background: transparent;
+      border: none;
       color: var(--muted);
       font-size: 12px;
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 9px;
+      padding: 6px 14px;
+      border-radius: 7px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .mode-tab:hover { color: var(--text); border-color: var(--border-strong); background: rgba(255,255,255,0.04); }
-    .mode-tab.active {
-      background: color-mix(in srgb, var(--accent) 20%, transparent);
-      border-color: var(--accent);
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      background: color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,0.06));
       color: #fff;
-      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent);
     }
 
-    .actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .actions { display: flex; gap: 8px; align-items: center; }
     .btn {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
@@ -144,11 +126,36 @@
       transition: all 0.15s ease;
     }
     .btn:hover { background: rgba(255, 255, 255, 0.11); border-color: var(--border-strong); }
-    .btn.primary {
-      background: color-mix(in srgb, var(--accent) 25%, transparent);
-      border-color: var(--accent);
-    }
+    .btn.primary { background: color-mix(in srgb, var(--accent) 25%, transparent); border-color: var(--accent); }
     .btn.danger:hover { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
+
+    /* Mode Strip */
+    .mode-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .mode-tab {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab:hover { color: var(--text); border-color: var(--border-strong); }
+    .mode-tab.active {
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .view-section { display: none; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+    .view-section.active { display: flex; }
 
     /* Main Grid */
     .grid {
@@ -158,17 +165,9 @@
       flex: 1;
       min-height: 0;
     }
-    @media (max-width: 960px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 
-    .col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
+    .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -178,223 +177,86 @@
       position: relative;
       overflow: hidden;
     }
-
     .card-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
       margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
 
     /* Hero Rank Card */
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 22px 18px 18px;
-    }
+    .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 18px 18px; }
     .hero::before {
-      content: "";
-      position: absolute;
-      top: -60px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 260px;
-      height: 180px;
+      content: ""; position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+      width: 260px; height: 180px;
       background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
       pointer-events: none;
     }
-
     .rank-icon-wrap {
-      position: relative;
-      width: 156px;
-      height: 106px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 6px;
+      position: relative; width: 156px; height: 106px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
     }
     .rank-icon-wrap img {
-      width: 150px;
-      height: 100px;
-      object-fit: contain;
+      width: 150px; height: 100px; object-fit: contain;
       filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 55%, transparent));
     }
-    .rank-name {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--accent);
-      letter-spacing: 0.03em;
-    }
-    .rank-div {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
+    .rank-name { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.03em; }
+    .rank-div { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
 
-    .mmr-row {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .mmr-value {
-      font-size: 56px;
-      font-weight: 900;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-    .delta-pill {
-      font-size: 14px;
-      font-weight: 800;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
+    .mmr-row { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+    .mmr-value { font-size: 54px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .delta-pill { font-size: 14px; font-weight: 800; padding: 4px 11px; border-radius: 999px; font-variant-numeric: tabular-nums; }
     .delta-pill.pos { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
     .delta-pill.neg { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
     .delta-pill.neu { background: rgba(148,163,184,0.12); color: var(--muted); border: 1px solid var(--border); }
 
-    /* Progress to next rank */
-    .next-rank {
-      width: 100%;
-      margin-top: 14px;
-    }
-    .next-rank-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-    .bar-bg {
-      width: 100%;
-      height: 7px;
-      background: rgba(255,255,255,0.07);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), #ffffff);
-      transition: width 0.35s ease;
-    }
+    .next-rank { width: 100%; margin-top: 14px; }
+    .next-rank-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    .bar-bg { width: 100%; height: 7px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #ffffff); transition: width 0.35s ease; }
 
-    /* W/L & Session Stats */
-    .wl-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      width: 100%;
-      margin-top: 16px;
-    }
-    .stat-box {
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .stat-val {
-      font-size: 24px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-lbl {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .wl-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; width: 100%; margin-top: 16px; }
+    .stat-box { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
     .c-green { color: var(--green); }
     .c-red { color: var(--red); }
 
     .streak-bar {
-      margin-top: 12px;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      font-size: 12px;
+      margin-top: 12px; width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); font-size: 12px;
     }
 
-    .avg-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      width: 100%;
-      margin-top: 12px;
-    }
-    .avg-item {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 4px;
-      text-align: center;
-    }
+    .avg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-top: 12px; }
+    .avg-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
     .avg-item strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
     .avg-item span { font-size: 10px; color: var(--muted); text-transform: uppercase; }
 
-    /* Modes Overview Card */
-    .modes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    /* Modes List */
+    .modes-list { display: flex; flex-direction: column; gap: 8px; }
     .mode-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.15s ease;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 12px; background: var(--bg-card-2);
+      border: 1px solid var(--border); cursor: pointer; transition: all 0.15s ease;
     }
     .mode-row:hover { border-color: var(--border-strong); transform: translateX(2px); }
     .mode-row.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-card-2)); }
     .mode-left { display: flex; align-items: center; gap: 10px; }
-    .mode-left img { width: 34px; height: 34px; object-fit: contain; }
+    .mode-left img { width: 42px; height: 28px; object-fit: contain; }
     .mode-name { font-size: 13px; font-weight: 700; }
     .mode-sub { font-size: 11px; color: var(--muted); }
     .mode-right { text-align: right; font-variant-numeric: tabular-nums; }
     .mode-mmr { font-size: 16px; font-weight: 800; }
     .mode-wl { font-size: 11px; color: var(--muted); }
 
-    /* Live Match Panel */
+    /* Live Match */
     .live-header {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 16px;
-      border-radius: 14px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px;
+      padding: 12px 16px; border-radius: 14px;
       background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(15,23,42,0.5) 50%, rgba(249,115,22,0.16));
       border: 1px solid var(--border);
     }
-    .team-box {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .team-box { display: flex; align-items: center; gap: 14px; }
     .team-box.orange { justify-content: flex-end; }
     .team-label { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
     .team-box.blue .team-label { color: #60a5fa; }
@@ -403,29 +265,10 @@
     .clock-box { text-align: center; }
     .clock-val { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
     .clock-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .ot-badge {
-      display: inline-block;
-      background: var(--orange);
-      color: #000;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 999px;
-      margin-bottom: 3px;
-    }
+    .ot-badge { display: inline-block; background: var(--orange); color: #000; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; margin-bottom: 3px; }
 
-    .telemetry-bar {
-      display: grid;
-      grid-template-columns: 1fr 140px;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .boost-card, .ball-card {
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-    }
+    .telemetry-bar { display: grid; grid-template-columns: 1fr 140px; gap: 12px; margin-top: 12px; }
+    .boost-card, .ball-card { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
     .boost-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
     .boost-top strong { color: #fbbf24; font-size: 14px; }
     .boost-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
@@ -434,133 +277,106 @@
     .ball-card strong { font-size: 20px; font-variant-numeric: tabular-nums; }
     .ball-card span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 
-    /* Scoreboard Table */
-    .sb-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 12px;
-    }
-    .sb-table th {
-      text-align: right;
-      color: var(--muted);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border);
-    }
+    .sb-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+    .sb-table th { text-align: right; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; padding: 6px 8px; border-bottom: 1px solid var(--border); }
     .sb-table th:first-child, .sb-table td:first-child { text-align: left; }
-    .sb-table td {
-      text-align: right;
-      padding: 7px 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-      font-variant-numeric: tabular-nums;
-    }
+    .sb-table td { text-align: right; padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); font-variant-numeric: tabular-nums; }
     .sb-row-blue td:first-child { border-left: 3px solid var(--blue); }
     .sb-row-orange td:first-child { border-left: 3px solid var(--orange); }
     .sb-row-me { background: rgba(255,255,255,0.07); font-weight: 700; }
 
     .idle-live {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: var(--bg-card-2);
-      border: 1px dashed var(--border-strong);
-      color: var(--muted);
-      font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 16px; border-radius: 12px; background: var(--bg-card-2);
+      border: 1px dashed var(--border-strong); color: var(--muted); font-size: 13px;
     }
 
-    /* Chart */
-    .chart-wrap {
-      width: 100%;
-      height: 155px;
-    }
+    .chart-wrap { width: 100%; height: 155px; }
 
-    /* Match History */
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      max-height: 245px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
+    .history-list { display: flex; flex-direction: column; gap: 7px; max-height: 245px; overflow-y: auto; padding-right: 4px; }
     .history-list::-webkit-scrollbar { width: 5px; }
     .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
-
     .h-row {
-      display: grid;
-      grid-template-columns: 54px 56px 76px 1fr 70px 44px;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
+      display: grid; grid-template-columns: 54px 56px 76px 1fr 70px 44px;
+      align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
+      background: var(--bg-card-2); border: 1px solid var(--border); font-size: 12px; font-variant-numeric: tabular-nums;
     }
-    .badge-wl {
-      font-size: 10px;
-      font-weight: 800;
-      text-align: center;
-      padding: 3px 0;
-      border-radius: 6px;
-      letter-spacing: 0.06em;
-    }
+    .badge-wl { font-size: 10px; font-weight: 800; text-align: center; padding: 3px 0; border-radius: 6px; letter-spacing: 0.06em; }
     .badge-wl.w { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
     .badge-wl.l { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.68);
-      backdrop-filter: blur(6px);
-      display: none;
+    /* Coach Tab */
+    .coach-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 960px) { .coach-grid { grid-template-columns: 1fr; } }
+    .tip-list { display: flex; flex-direction: column; gap: 8px; }
+    .tip-item {
+      padding: 10px 14px; border-radius: 11px; font-size: 13px; line-height: 1.45;
+      border: 1px solid var(--border);
+    }
+    .tip-item.str { background: var(--green-bg); border-color: rgba(34,197,94,0.32); color: #dcfce7; }
+    .tip-item.weak { background: var(--amber-bg); border-color: rgba(245,158,11,0.35); color: #fef3c7; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .metric-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+    }
+    .metric-card .m-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; }
+    .metric-card .m-val { font-size: 26px; font-weight: 900; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .metric-card .m-sub { font-size: 11px; color: var(--muted); }
+
+    /* Career / Peaks Tab */
+    .peaks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .peak-card {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      z-index: 100;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+    }
+    .peak-card img { width: 66px; height: 44px; object-fit: contain; }
+    .peak-mode { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .peak-rank { font-size: 15px; font-weight: 800; }
+    .peak-mmr { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .peak-date { font-size: 11px; color: var(--dim); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 440px;
-      max-width: 92vw;
-      background: #101624;
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 20px;
+      width: 460px; max-width: 92vw; background: #101624;
+      border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.6);
     }
     .modal h3 { font-size: 16px; margin-bottom: 14px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
     .field input[type="text"], .field input[type="number"] {
-      width: 100%;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border-strong);
-      color: #fff;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
+      width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--border-strong);
+      color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 14px; outline: none;
     }
     .field input:focus { border-color: var(--accent); }
-    .mmr-edit-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
-    }
+    .mmr-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -573,7 +389,11 @@
         <span id="status-pill" class="status-pill">WARTE AUF ROCKET LEAGUE</span>
       </div>
 
-      <div class="mode-tabs" id="mode-tabs"></div>
+      <div class="view-tabs">
+        <button class="view-tab active" data-view="dashboard">Dashboard</button>
+        <button class="view-tab" data-view="coach">Coach / Analyse</button>
+        <button class="view-tab" data-view="career">Karriere &amp; Peaks</button>
+      </div>
 
       <div class="actions">
         <button class="btn primary" id="btn-mmr">MMR anpassen</button>
@@ -582,92 +402,147 @@
       </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="grid">
-      <!-- Left Column: Hero + Modes -->
-      <div class="col">
-        <div class="card hero">
-          <div class="rank-icon-wrap">
-            <img id="hero-icon" src="/ranks/tier_17.png" alt="Rank" />
-          </div>
-          <div id="hero-rank" class="rank-name">Champion II</div>
-          <div id="hero-div" class="rank-div">Div III</div>
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <div id="view-dashboard" class="view-section active">
+      <div class="mode-strip" id="mode-tabs"></div>
 
-          <div class="mmr-row">
-            <div id="hero-mmr" class="mmr-value">1268</div>
-            <div id="hero-delta" class="delta-pill neu">0 MMR</div>
-          </div>
-
-          <div class="next-rank">
-            <div class="next-rank-labels">
-              <span id="next-rank-left">Rang-Fortschritt</span>
-              <span id="next-rank-right">—</span>
+      <div class="grid">
+        <div class="col">
+          <div class="card hero">
+            <div class="rank-icon-wrap">
+              <img id="hero-icon" src="/ranks/tier_17.png" alt="Rank" />
             </div>
-            <div class="bar-bg"><div id="next-rank-bar" class="bar-fill" style="width: 50%"></div></div>
+            <div id="hero-rank" class="rank-name">Champion II</div>
+            <div id="hero-div" class="rank-div">Div III</div>
+
+            <div class="mmr-row">
+              <div id="hero-mmr" class="mmr-value">1268</div>
+              <div id="hero-delta" class="delta-pill neu">0 MMR</div>
+            </div>
+
+            <div class="next-rank">
+              <div class="next-rank-labels">
+                <span id="next-rank-left">Rang-Fortschritt</span>
+                <span id="next-rank-right">—</span>
+              </div>
+              <div class="bar-bg"><div id="next-rank-bar" class="bar-fill" style="width: 50%"></div></div>
+            </div>
+
+            <div class="wl-grid">
+              <div class="stat-box"><div id="stat-wins" class="stat-val c-green">0</div><div class="stat-lbl">Siege</div></div>
+              <div class="stat-box"><div id="stat-losses" class="stat-val c-red">0</div><div class="stat-lbl">Niederl.</div></div>
+              <div class="stat-box"><div id="stat-wr" class="stat-val">0%</div><div class="stat-lbl">Winrate</div></div>
+            </div>
+
+            <div class="streak-bar">
+              <span style="color:var(--muted)">Aktuelle Serie</span>
+              <strong id="stat-streak">Noch keine Spiele</strong>
+            </div>
+
+            <div class="avg-grid">
+              <div class="avg-item"><strong id="avg-goals">0.0</strong><span>Ø Tore</span></div>
+              <div class="avg-item"><strong id="avg-assists">0.0</strong><span>Ø Assists</span></div>
+              <div class="avg-item"><strong id="avg-saves">0.0</strong><span>Ø Saves</span></div>
+              <div class="avg-item"><strong id="avg-pts">0</strong><span>Ø Punkte</span></div>
+            </div>
           </div>
 
-          <div class="wl-grid">
-            <div class="stat-box">
-              <div id="stat-wins" class="stat-val c-green">0</div>
-              <div class="stat-lbl">Siege</div>
+          <div class="card">
+            <div class="card-title">
+              <span>Deine Ranked-Modi</span>
+              <span style="font-weight:500; text-transform:none; letter-spacing:0">Klick zum Wechseln</span>
             </div>
-            <div class="stat-box">
-              <div id="stat-losses" class="stat-val c-red">0</div>
-              <div class="stat-lbl">Niederl.</div>
-            </div>
-            <div class="stat-box">
-              <div id="stat-wr" class="stat-val">0%</div>
-              <div class="stat-lbl">Winrate</div>
-            </div>
-          </div>
-
-          <div class="streak-bar">
-            <span style="color:var(--muted)">Aktuelle Serie</span>
-            <strong id="stat-streak">Noch keine Spiele</strong>
-          </div>
-
-          <div class="avg-grid">
-            <div class="avg-item"><strong id="avg-goals">0.0</strong><span>Ø Tore</span></div>
-            <div class="avg-item"><strong id="avg-assists">0.0</strong><span>Ø Assists</span></div>
-            <div class="avg-item"><strong id="avg-saves">0.0</strong><span>Ø Saves</span></div>
-            <div class="avg-item"><strong id="avg-pts">0</strong><span>Ø Punkte</span></div>
+            <div id="modes-list" class="modes-list"></div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>Deine Ranked-Modi</span>
-            <span style="font-weight:500; text-transform:none; letter-spacing:0">Klick zum Wechseln</span>
+        <div class="col">
+          <div class="card">
+            <div class="card-title">
+              <span>Live-Match</span>
+              <span id="live-arena" style="color:var(--text)">—</span>
+            </div>
+            <div id="live-content"></div>
           </div>
-          <div id="modes-list" class="modes-list"></div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Session MMR-Verlauf</span>
+              <span id="chart-subtitle" style="color:var(--muted)">Start: —</span>
+            </div>
+            <div id="chart-wrap" class="chart-wrap"></div>
+          </div>
+
+          <div class="card" style="flex:1; display:flex; flex-direction:column;">
+            <div class="card-title">
+              <span>Heutige Match-Historie</span>
+              <span id="history-count">0 Spiele</span>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: COACH / ANALYSE ==================== -->
+    <div id="view-coach" class="view-section">
+      <div class="coach-grid">
+        <div class="card" style="display:flex; flex-direction:column; align-items:center;">
+          <div class="card-title" style="width:100%;">
+            <span>Spielprofil-Radar</span>
+            <span id="coach-samples" style="color:var(--muted)">0 Matches analysiert</span>
+          </div>
+          <div id="radar-wrap" style="width:100%; max-width:360px; height:320px; display:flex; align-items:center; justify-content:center;"></div>
+        </div>
+
+        <div class="col">
+          <div class="card">
+            <div class="card-title"><span>✅ Deine Stärken</span></div>
+            <div id="coach-strengths" class="tip-list"></div>
+          </div>
+          <div class="card" style="flex:1;">
+            <div class="card-title"><span>🎯 Fokus &amp; Schwächen zum Trainieren</span></div>
+            <div id="coach-weaknesses" class="tip-list"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Right Column: Live Match + Chart + History -->
-      <div class="col">
-        <div class="card">
-          <div class="card-title">
-            <span>Live-Match</span>
-            <span id="live-arena" style="color:var(--text)">—</span>
-          </div>
-          <div id="live-content"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>Messwerte aus deinen Live-Matches</span>
+          <span style="font-weight:500; text-transform:none; letter-spacing:0">Aus den letzten bis zu 50 Matches</span>
         </div>
+        <div id="coach-metrics" class="metrics-grid"></div>
+      </div>
+    </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>Session MMR-Verlauf</span>
-            <span id="chart-subtitle" style="color:var(--muted)">Start: —</span>
+    <!-- ==================== VIEW 3: KARRIERE & PEAKS ==================== -->
+    <div id="view-career" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span id="career-cur-title">🏆 Aktuelle Saison – Automatische Peaks</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="btn-edit-last-season">Letzte Saison nachtragen</button>
+            <button class="btn primary" id="btn-new-season">Neue Saison starten</button>
           </div>
-          <div id="chart-wrap" class="chart-wrap"></div>
         </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">
+          Dein höchster Rang &amp; dein Peak-MMR werden ab sofort automatisch pro Modus gespeichert. Bei Saisonwechsel klicke auf <strong>„Neue Saison starten“</strong> – dann werden deine aktuellen Peaks automatisch als <em>Letzte Saison</em> archiviert.
+        </p>
+        <div id="career-current-peaks" class="peaks-grid"></div>
+      </div>
 
-        <div class="card" style="flex:1; display:flex; flex-direction:column;">
-          <div class="card-title">
-            <span>Heutige Match-Historie</span>
-            <span id="history-count">0 Spiele</span>
-          </div>
-          <div id="history-list" class="history-list"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Vergangene Saisons (Archiv)</span>
+          <span id="career-past-count" style="color:var(--muted)">—</span>
         </div>
+        <div id="career-past-seasons" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⭐ All-Time Rekorde (seit App-Nutzung)</span></div>
+        <div id="career-alltime-peaks" class="peaks-grid"></div>
       </div>
     </div>
   </div>
@@ -684,10 +559,48 @@
     </div>
   </div>
 
-  <!-- Modal: Einstellungen -->
+  <!-- Modal: Neue Saison starten -->
+  <div id="modal-new-season" class="modal-backdrop">
+    <div class="modal">
+      <h3>Neue Saison starten</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+        Alle deine automatisch gesammelten Peaks der aktuellen Saison werden dauerhaft im Saison-Archiv gespeichert, damit du sie jederzeit vergleichen kannst.
+      </p>
+      <div class="field">
+        <label>Name der neuen Saison</label>
+        <input id="inp-new-season-name" type="text" placeholder="z. B. Season 25" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="ns-cancel">Abbrechen</button>
+        <button class="btn primary" id="ns-save">Archivieren &amp; starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Letzte Saison nachtragen -->
+  <div id="modal-last-season" class="modal-backdrop">
+    <div class="modal">
+      <h3>Letzte Saison (Peak-MMR) nachtragen</h3>
+      <div class="field">
+        <label>Saison-Name</label>
+        <input id="ls-name" type="text" value="Letzte Saison" />
+      </div>
+      <div class="mmr-edit-grid">
+        <div class="field"><label>2v2 Peak-MMR</label><input id="ls-2v2" type="number" placeholder="z. B. 1340" min="0" max="3500" /></div>
+        <div class="field"><label>3v3 Peak-MMR</label><input id="ls-3v3" type="number" placeholder="z. B. 1290" min="0" max="3500" /></div>
+        <div class="field"><label>1v1 Peak-MMR</label><input id="ls-1v1" type="number" placeholder="z. B. 1020" min="0" max="3500" /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="ls-cancel">Abbrechen</button>
+        <button class="btn primary" id="ls-save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Optionen -->
   <div id="modal-settings" class="modal-backdrop">
     <div class="modal">
-      <h3>Optionen & Test</h3>
+      <h3>Optionen &amp; Test</h3>
       <div class="field">
         <label>Dein Rocket League Spielername (leer = automatische Erkennung)</label>
         <input id="inp-player" type="text" placeholder="Wird im 1. Match automatisch erkannt" />
@@ -697,7 +610,7 @@
         <input id="inp-autostart" type="checkbox" style="width:18px; height:18px; accent-color:var(--accent);" />
       </div>
       <div class="field" style="padding-top:8px; border-top:1px solid var(--border);">
-        <label>Dashboard testen (simuliert ein Match)</label>
+        <label>Dashboard &amp; Coach testen (simuliert ein Match)</label>
         <div style="display:flex; gap:8px;">
           <button class="btn" id="btn-sim-win" style="flex:1; color:var(--green);">+ Test-Sieg (+9)</button>
           <button class="btn" id="btn-sim-loss" style="flex:1; color:var(--red);">+ Test-Niederlage (-9)</button>
@@ -710,7 +623,7 @@
     </div>
   </div>
 
-  <!-- Modal: Erststart-Einrichtung -->
+  <!-- Modal: Erststart -->
   <div id="modal-setup" class="modal-backdrop">
     <div class="modal" style="width:480px;">
       <h3>Willkommen beim Rocket League Live Dashboard</h3>
@@ -722,7 +635,7 @@
         <input id="setup-player" type="text" placeholder="z. B. DeinEpicName" />
       </div>
       <p style="font-size:12px; color:var(--muted); margin: 8px 0 10px;">
-        Trage einmalig dein aktuelles MMR pro Modus ein (siehst du im Spiel oder auf Tracker.gg). Ab dann zählt das Dashboard Siege, Niederlagen & MMR automatisch live mit:
+        Trage einmalig dein aktuelles MMR pro Modus ein (siehst du im Spiel oder auf Tracker.gg). Ab dann zählt das Dashboard Siege, Niederlagen, Peaks &amp; Coach-Stats automatisch live mit:
       </p>
       <div class="mmr-edit-grid">
         <div class="field"><label>2v2 Doubles MMR</label><input id="setup-2v2" type="number" value="800" min="0" max="3500" /></div>
@@ -730,7 +643,7 @@
         <div class="field"><label>1v1 Duel MMR</label><input id="setup-1v1" type="number" value="600" min="0" max="3500" /></div>
       </div>
       <div class="modal-footer">
-        <button class="btn primary" id="setup-save" style="width:100%; padding:10px; font-size:13px;">Einrichtung abschließen & starten</button>
+        <button class="btn primary" id="setup-save" style="width:100%; padding:10px; font-size:13px;">Einrichtung abschließen &amp; starten</button>
       </div>
     </div>
   </div>
@@ -738,6 +651,15 @@
   <script>
     let lastState = null;
     let setupShownOnce = false;
+
+    // View-Tab-Wechsel
+    document.querySelectorAll(".view-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const v = btn.dataset.view;
+        document.querySelectorAll(".view-tab").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === `view-${v}`));
+      });
+    });
 
     async function apiPost(path, body = {}) {
       const res = await fetch(path, {
@@ -760,22 +682,18 @@
       const minV = Math.min(...history) - 10;
       const maxV = Math.max(...history) + 10;
       const span = Math.max(1, maxV - minV);
-
-      const pts = history.map((v, i) => {
-        const x = padL + (i / (history.length - 1)) * (W - padL - padR);
-        const y = padT + (1 - (v - minV) / span) * (H - padT - padB);
-        return { x, y, v };
-      });
-
+      const pts = history.map((v, i) => ({
+        x: padL + (i / (history.length - 1)) * (W - padL - padR),
+        y: padT + (1 - (v - minV) / span) * (H - padT - padB),
+        v
+      }));
       const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
       const areaD = `${lineD} L${pts[pts.length - 1].x.toFixed(1)},${H - padB} L${pts[0].x.toFixed(1)},${H - padB} Z`;
       const startY = pts[0].y;
-
       const circles = pts.map((p, i) => {
         const col = i === 0 ? "#94a3b8" : (p.v >= pts[i - 1].v ? "#22c55e" : "#ef4444");
         return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${col}" stroke="#070a11" stroke-width="1.5"/>`;
       }).join("");
-
       wrap.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
           <defs>
@@ -790,8 +708,123 @@
           <path d="${areaD}" fill="url(#mmrGrad)"/>
           <path d="${lineD}" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           ${circles}
-        </svg>
+        </svg>`;
+    }
+
+    function renderRadar(radar, accent) {
+      const wrap = document.getElementById("radar-wrap");
+      const axes = [
+        { k: "shooting", label: "Shooting" },
+        { k: "defense",  label: "Defense" },
+        { k: "boost",    label: "Boost" },
+        { k: "speed",    label: "Tempo" },
+        { k: "aerials",  label: "Luftspiel" },
+        { k: "control",  label: "Ballkontr." },
+      ];
+      const cx = 180, cy = 160, R = 108;
+      const pt = (i, r) => {
+        const a = (-90 + i * 60) * Math.PI / 180;
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      };
+
+      let gridSvg = "";
+      [0.25, 0.5, 0.75, 1.0].forEach(f => {
+        const p = axes.map((_, i) => pt(i, R * f).map(n => n.toFixed(1)).join(",")).join(" ");
+        gridSvg += `<polygon points="${p}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>`;
+      });
+      axes.forEach((_, i) => {
+        const [x, y] = pt(i, R);
+        gridSvg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+      });
+
+      const vals = axes.map(a => Math.max(8, radar[a.k] || 0));
+      const polyPts = vals.map((v, i) => pt(i, R * (v / 100)).map(n => n.toFixed(1)).join(",")).join(" ");
+      const dots = vals.map((v, i) => {
+        const [x, y] = pt(i, R * (v / 100));
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${accent}" stroke="#070a11" stroke-width="1.5"/>`;
+      }).join("");
+      const labels = axes.map((a, i) => {
+        const [x, y] = pt(i, R + 26);
+        const val = radar[a.k] || 0;
+        return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">${a.label} (${val})</text>`;
+      }).join("");
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 360 320" width="100%" height="100%">
+          ${gridSvg}
+          <polygon points="${polyPts}" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="2.5"/>
+          ${dots}
+          ${labels}
+        </svg>`;
+    }
+
+    function renderCoach(coach, accent) {
+      document.getElementById("coach-samples").textContent = `${coach.sample_count || 0} Matches analysiert`;
+      renderRadar(coach.radar || {}, accent);
+
+      const sBox = document.getElementById("coach-strengths");
+      const wBox = document.getElementById("coach-weaknesses");
+      const mBox = document.getElementById("coach-metrics");
+
+      if (!coach.sample_count) {
+        sBox.innerHTML = `<div class="tip-item" style="color:var(--muted)">Spiele mindestens 1 Ranked-Match, damit der Coach deine echten Live-Telemetrie-Daten auswerten kann.</div>`;
+        wBox.innerHTML = `<div class="tip-item" style="color:var(--muted)">Tipp: In den <strong>Optionen</strong> kannst du auch kurz ein Test-Match simulieren, um die Analyse direkt anzusehen.</div>`;
+        mBox.innerHTML = `<div style="color:var(--muted);font-size:13px;">Noch keine Messwerte vorhanden.</div>`;
+        return;
+      }
+
+      sBox.innerHTML = (coach.strengths || []).map(t => `<div class="tip-item str">${t}</div>`).join("");
+      wBox.innerHTML = (coach.weaknesses || []).map(t => `<div class="tip-item weak">${t}</div>`).join("");
+
+      const m = coach.metrics || {};
+      mBox.innerHTML = `
+        <div class="metric-card"><div class="m-lbl">Schussquote</div><div class="m-val">${m.shot_pct}%</div><div class="m-sub">${m.goals_pg} Tore / ${m.shots_pg} Schüsse pro Spiel</div></div>
+        <div class="metric-card"><div class="m-lbl">Defense</div><div class="m-val">${m.saves_pg}</div><div class="m-sub">Saves/Spiel · ${m.ga_pg} Gegentore/Spiel</div></div>
+        <div class="metric-card"><div class="m-lbl">Ø Boost</div><div class="m-val" style="color:#fbbf24">${m.avg_boost}</div><div class="m-sub">${m.low_boost_pct}% der Zeit unter 10 Boost</div></div>
+        <div class="metric-card"><div class="m-lbl">Luftspiel</div><div class="m-val">${m.air_pct}%</div><div class="m-sub">Anteil der Spielzeit in der Luft</div></div>
+        <div class="metric-card"><div class="m-lbl">Tempo</div><div class="m-val">${(100 - (m.slow_pct || 0)).toFixed(0)}%</div><div class="m-sub">Aktives Momentum (${m.slow_pct}% langsam)</div></div>
+        <div class="metric-card"><div class="m-lbl">Ballpräsenz</div><div class="m-val">${m.touch_ratio}x</div><div class="m-sub">Ballkontakte vs. Lobby-Durchschnitt</div></div>
       `;
+    }
+
+    function renderPeakCards(peaksObj) {
+      const entries = Object.values(peaksObj || {});
+      if (!entries.length) {
+        return `<div style="color:var(--muted);font-size:13px;">Noch keine Peaks gespeichert.</div>`;
+      }
+      return entries.map(p => `
+        <div class="peak-card">
+          <img src="/ranks/tier_${Math.max(1, Math.min(22, p.rank.tier))}.png" alt="${p.rank.name}" />
+          <div>
+            <div class="peak-mode">${p.label}</div>
+            <div class="peak-rank" style="color:${p.rank.color}">${p.rank.name} ${p.rank.div_str}</div>
+            <div class="peak-mmr">${p.mmr} <span style="font-size:12px;color:var(--muted);font-weight:600">MMR</span></div>
+            ${p.date ? `<div class="peak-date">Erreicht: ${p.date}</div>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCareer(career) {
+      document.getElementById("career-cur-title").textContent = `🏆 ${career.current_season_name || "Aktuelle Saison"} – Automatische Peaks`;
+      document.getElementById("career-current-peaks").innerHTML = renderPeakCards(career.current_peaks);
+      document.getElementById("career-alltime-peaks").innerHTML = renderPeakCards(career.all_time_peaks);
+
+      const past = career.past_seasons || [];
+      document.getElementById("career-past-count").textContent = `${past.length} archiviert`;
+      const pastBox = document.getElementById("career-past-seasons");
+      if (!past.length) {
+        pastBox.innerHTML = `<div style="color:var(--muted);font-size:13px;">Noch keine vergangene Saison im Archiv. Du kannst oben über <strong>„Letzte Saison nachtragen“</strong> deine letzten Peaks speichern – und ab dieser Saison archiviert die App deine Peaks beim Saisonwechsel automatisch!</div>`;
+      } else {
+        pastBox.innerHTML = past.map(s => `
+          <div>
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:var(--text);">
+              ${s.name} <span style="font-size:11px; color:var(--muted); font-weight:500;">(${s.ended})</span>
+            </div>
+            <div class="peaks-grid">${renderPeakCards(s.peaks)}</div>
+          </div>
+        `).join("");
+      }
     }
 
     function renderLive(state) {
@@ -809,27 +842,19 @@
               </strong>
               <span>Sobald du ein Match betrittst, erscheinen hier live Spielstand, Boost, Ballgeschwindigkeit und Scoreboard.</span>
             </div>
-          </div>
-        `;
+          </div>`;
         return;
       }
 
       arenaEl.textContent = live.arena || "Live Match";
       const bluePlayers = (live.players || []).filter(p => p.team === 0);
       const orangePlayers = (live.players || []).filter(p => p.team === 1);
-
       const renderRows = (arr, cls) => arr.map(p => `
         <tr class="${cls} ${p.is_me ? "sb-row-me" : ""}">
           <td>${p.name}${p.is_me ? " ★" : ""}</td>
-          <td>${p.score}</td>
-          <td>${p.goals}</td>
-          <td>${p.assists}</td>
-          <td>${p.saves}</td>
-          <td>${p.shots}</td>
-          <td>${p.demos}</td>
-          <td style="color:#fbbf24">${p.boost}</td>
-        </tr>
-      `).join("");
+          <td>${p.score}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.saves}</td>
+          <td>${p.shots}</td><td>${p.demos}</td><td style="color:#fbbf24">${p.boost}</td>
+        </tr>`).join("");
 
       box.innerHTML = `
         <div class="live-header">
@@ -847,35 +872,20 @@
             <span class="team-label">${live.my_team === 1 ? "(Du) " : ""}Orange</span>
           </div>
         </div>
-
         <div class="telemetry-bar">
           <div class="boost-card">
-            <div class="boost-top">
-              <span>DEIN BOOST</span>
-              <strong>${live.my_boost}</strong>
-            </div>
-            <div class="boost-track">
-              <div class="boost-fill" style="width:${Math.min(100, Math.max(0, live.my_boost))}%"></div>
-            </div>
+            <div class="boost-top"><span>DEIN BOOST</span><strong>${live.my_boost}</strong></div>
+            <div class="boost-track"><div class="boost-fill" style="width:${Math.min(100, Math.max(0, live.my_boost))}%"></div></div>
           </div>
           <div class="ball-card">
             <strong>${live.ball_speed} <span style="font-size:12px;color:var(--muted)">km/h</span></strong>
             <span>Ball-Speed</span>
           </div>
         </div>
-
         <table class="sb-table">
-          <thead>
-            <tr>
-              <th>Spieler</th><th>Pts</th><th>Tore</th><th>Ast</th><th>Saves</th><th>Schüsse</th><th>Demos</th><th>Boost</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${renderRows(bluePlayers, "sb-row-blue")}
-            ${renderRows(orangePlayers, "sb-row-orange")}
-          </tbody>
-        </table>
-      `;
+          <thead><tr><th>Spieler</th><th>Pts</th><th>Tore</th><th>Ast</th><th>Saves</th><th>Schüsse</th><th>Demos</th><th>Boost</th></tr></thead>
+          <tbody>${renderRows(bluePlayers, "sb-row-blue")}${renderRows(orangePlayers, "sb-row-orange")}</tbody>
+        </table>`;
     }
 
     function render(state) {
@@ -884,7 +894,6 @@
       const rank = cur.rank;
       document.documentElement.style.setProperty("--accent", rank.color || "#c064ff");
 
-      // Erststart-Modal automatisch öffnen, falls noch nicht eingerichtet
       if (!state.setup_done && !setupShownOnce) {
         setupShownOnce = true;
         const apiBox = document.getElementById("setup-api-box");
@@ -901,33 +910,25 @@
         document.getElementById("modal-setup").classList.add("open");
       }
 
-      // Status
       const dot = document.getElementById("status-dot");
       const pill = document.getElementById("status-pill");
       if (state.in_match) {
-        dot.className = "brand-dot match";
-        pill.className = "status-pill match";
+        dot.className = "brand-dot match"; pill.className = "status-pill match";
         pill.textContent = `IN MATCH · ${state.active_mode_label.toUpperCase()}`;
       } else if (state.rl_connected) {
-        dot.className = "brand-dot online";
-        pill.className = "status-pill online";
+        dot.className = "brand-dot online"; pill.className = "status-pill online";
         pill.textContent = "ROCKET LEAGUE VERBUNDEN";
       } else {
-        dot.className = "brand-dot";
-        pill.className = "status-pill";
+        dot.className = "brand-dot"; pill.className = "status-pill";
         pill.textContent = "WARTE AUF ROCKET LEAGUE";
       }
 
-      // Mode Tabs
       const tabsEl = document.getElementById("mode-tabs");
       const tabKeys = ["1v1", "2v2", "3v3", "hoops", "rumble", "dropshot", "snowday", "tournament"];
       tabsEl.innerHTML = tabKeys.map(k => `
-        <button class="mode-tab ${k === state.active_mode ? "active" : ""}" onclick="apiPost('/api/set_mode',{mode:'${k}'})">
-          ${k.toUpperCase()}
-        </button>
+        <button class="mode-tab ${k === state.active_mode ? "active" : ""}" onclick="apiPost('/api/set_mode',{mode:'${k}'})">${k.toUpperCase()}</button>
       `).join("");
 
-      // Hero
       const tier = Math.max(1, Math.min(22, rank.tier || 1));
       document.getElementById("hero-icon").src = `/ranks/tier_${tier}.png`;
       document.getElementById("hero-rank").textContent = rank.name;
@@ -939,7 +940,6 @@
       else if (cur.delta < 0) { dEl.textContent = `${cur.delta} MMR`; dEl.className = "delta-pill neg"; }
       else { dEl.textContent = "0 MMR"; dEl.className = "delta-pill neu"; }
 
-      // Next Rank Progress
       if (rank.next_mmr) {
         const need = Math.max(0, rank.next_mmr - cur.mmr);
         const pct = Math.max(4, Math.min(100, ((cur.mmr - rank.min_mmr) / Math.max(1, rank.next_mmr - rank.min_mmr)) * 100));
@@ -952,22 +952,18 @@
         document.getElementById("next-rank-bar").style.width = "100%";
       }
 
-      // W/L/WR & Streak & Avg
       document.getElementById("stat-wins").textContent = cur.wins;
       document.getElementById("stat-losses").textContent = cur.losses;
       document.getElementById("stat-wr").textContent = `${cur.winrate}%`;
 
       const sEl = document.getElementById("stat-streak");
       if (cur.streak > 0) {
-        sEl.textContent = `🔥 ${cur.streak} ${cur.streak === 1 ? "Sieg" : "Siege"} in Folge`;
-        sEl.style.color = "var(--green)";
+        sEl.textContent = `🔥 ${cur.streak} ${cur.streak === 1 ? "Sieg" : "Siege"} in Folge`; sEl.style.color = "var(--green)";
       } else if (cur.streak < 0) {
         const n = Math.abs(cur.streak);
-        sEl.textContent = `❄️ ${n} ${n === 1 ? "Niederlage" : "Niederlagen"} in Folge`;
-        sEl.style.color = "var(--red)";
+        sEl.textContent = `❄️ ${n} ${n === 1 ? "Niederlage" : "Niederlagen"} in Folge`; sEl.style.color = "var(--red)";
       } else {
-        sEl.textContent = "Noch keine Spiele";
-        sEl.style.color = "var(--muted)";
+        sEl.textContent = "Noch keine Spiele"; sEl.style.color = "var(--muted)";
       }
 
       document.getElementById("avg-goals").textContent = cur.avg.goals.toFixed(1);
@@ -975,34 +971,22 @@
       document.getElementById("avg-saves").textContent = cur.avg.saves.toFixed(1);
       document.getElementById("avg-pts").textContent = cur.avg.pts;
 
-      // Modes List
-      const mList = document.getElementById("modes-list");
-      mList.innerHTML = Object.entries(state.modes).map(([k, m]) => `
+      document.getElementById("modes-list").innerHTML = Object.entries(state.modes).map(([k, m]) => `
         <div class="mode-row ${k === state.active_mode ? "active" : ""}" onclick="apiPost('/api/set_mode',{mode:'${k}'})">
           <div class="mode-left">
             <img src="/ranks/tier_${Math.max(1, Math.min(22, m.rank.tier))}.png" alt="${m.rank.name}"/>
-            <div>
-              <div class="mode-name">${m.label}</div>
-              <div class="mode-sub">${m.rank.name} ${m.rank.div_str}</div>
-            </div>
+            <div><div class="mode-name">${m.label}</div><div class="mode-sub">${m.rank.name} ${m.rank.div_str}</div></div>
           </div>
           <div class="mode-right">
             <div class="mode-mmr">${m.mmr}</div>
-            <div class="mode-wl">
-              <span class="c-green">${m.wins}W</span> / <span class="c-red">${m.losses}L</span>
-            </div>
+            <div class="mode-wl"><span class="c-green">${m.wins}W</span> / <span class="c-red">${m.losses}L</span></div>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
 
-      // Live Match
       renderLive(state);
-
-      // Chart
       document.getElementById("chart-subtitle").textContent = `Start: ${cur.start_mmr} · Aktuell: ${cur.mmr}`;
       renderChart(cur.mmr_history, rank.color || "#c064ff");
 
-      // Match History
       const hList = document.getElementById("history-list");
       document.getElementById("history-count").textContent = `${state.matches.length} ${state.matches.length === 1 ? "Spiel" : "Spiele"}`;
       if (!state.matches.length) {
@@ -1014,36 +998,32 @@
             <span style="color:var(--muted);font-weight:700">${m.mode.toUpperCase()}</span>
             <strong style="font-size:13px">${m.score}</strong>
             <span style="color:var(--muted)">${m.goals}T · ${m.assists}A · ${m.saves}S · ${m.score_pts} Pts</span>
-            <span style="font-weight:800; color:${m.delta >= 0 ? "var(--green)" : "var(--red)"}; text-align:right">
-              ${m.delta >= 0 ? "+" : ""}${m.delta} MMR
-            </span>
+            <span style="font-weight:800; color:${m.delta >= 0 ? "var(--green)" : "var(--red)"}; text-align:right">${m.delta >= 0 ? "+" : ""}${m.delta} MMR</span>
             <span style="color:var(--dim);text-align:right">${m.time}</span>
-          </div>
-        `).join("");
+          </div>`).join("");
       }
+
+      if (state.coach) renderCoach(state.coach, rank.color || "#c064ff");
+      if (state.career) renderCareer(state.career);
     }
 
     // Modals
     const modalMmr = document.getElementById("modal-mmr");
     const modalSet = document.getElementById("modal-settings");
+    const modalNS  = document.getElementById("modal-new-season");
+    const modalLS  = document.getElementById("modal-last-season");
 
     document.getElementById("btn-mmr").onclick = () => {
       if (!lastState) return;
-      const grid = document.getElementById("mmr-edit-grid");
-      grid.innerHTML = Object.entries(lastState.modes).map(([k, m]) => `
-        <div class="field">
-          <label>${m.label}</label>
-          <input type="number" data-mode="${k}" value="${m.mmr}" min="0" max="3500" />
-        </div>
+      document.getElementById("mmr-edit-grid").innerHTML = Object.entries(lastState.modes).map(([k, m]) => `
+        <div class="field"><label>${m.label}</label><input type="number" data-mode="${k}" value="${m.mmr}" min="0" max="3500" /></div>
       `).join("");
       modalMmr.classList.add("open");
     };
     document.getElementById("mmr-cancel").onclick = () => modalMmr.classList.remove("open");
     document.getElementById("mmr-save").onclick = async () => {
-      const inputs = document.querySelectorAll("#mmr-edit-grid input");
-      for (const inp of inputs) {
-        const m = inp.dataset.mode;
-        const v = parseInt(inp.value, 10);
+      for (const inp of document.querySelectorAll("#mmr-edit-grid input")) {
+        const m = inp.dataset.mode, v = parseInt(inp.value, 10);
         if (!isNaN(v) && lastState.modes[m] && v !== lastState.modes[m].mmr) {
           await apiPost("/api/set_mmr", { mode: m, mmr: v });
         }
@@ -1052,7 +1032,7 @@
     };
 
     document.getElementById("btn-reset").onclick = () => {
-      if (confirm("Session-Siege, Niederlagen und heutigen Verlauf zurücksetzen? (Dein MMR bleibt erhalten)")) {
+      if (confirm("Session-Siege, Niederlagen und heutigen Verlauf zurücksetzen? (Dein MMR & Karriere-Peaks bleiben erhalten)")) {
         apiPost("/api/reset_session", {});
       }
     };
@@ -1072,6 +1052,25 @@
       modalSet.classList.remove("open");
     };
 
+    document.getElementById("btn-new-season").onclick = () => modalNS.classList.add("open");
+    document.getElementById("ns-cancel").onclick = () => modalNS.classList.remove("open");
+    document.getElementById("ns-save").onclick = async () => {
+      await apiPost("/api/new_season", { name: document.getElementById("inp-new-season-name").value });
+      modalNS.classList.remove("open");
+    };
+
+    document.getElementById("btn-edit-last-season").onclick = () => modalLS.classList.add("open");
+    document.getElementById("ls-cancel").onclick = () => modalLS.classList.remove("open");
+    document.getElementById("ls-save").onclick = async () => {
+      const peaks = {};
+      for (const m of ["2v2", "3v3", "1v1"]) {
+        const v = parseInt(document.getElementById(`ls-${m}`).value, 10);
+        if (!isNaN(v) && v > 0) peaks[m] = v;
+      }
+      await apiPost("/api/set_last_season", { name: document.getElementById("ls-name").value, peaks });
+      modalLS.classList.remove("open");
+    };
+
     document.getElementById("setup-save").onclick = async () => {
       await apiPost("/api/complete_setup", {
         player_name: document.getElementById("setup-player").value,
@@ -1087,7 +1086,6 @@
     document.getElementById("btn-sim-win").onclick = () => apiPost("/api/sim_match", { won: true });
     document.getElementById("btn-sim-loss").onclick = () => apiPost("/api/sim_match", { won: false });
 
-    // Live Polling (4x pro Sekunde über localhost -> ~0% CPU)
     async function poll() {
       try {
         const res = await fetch("/api/state");

@@ -1,7 +1,7 @@
 ; Inno Setup Skript für Rocket League Live Dashboard (Mehrsprachig)
 
 #define MyAppName "Rocket League Live Dashboard"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "phlnet"
 #define MyAppURL "https://rl-dashboard.phlnet.de"
 #define MyAppExeName "RL_Live_Dashboard.exe"

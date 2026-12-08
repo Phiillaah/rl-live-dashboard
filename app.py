@@ -1,7 +1,13 @@
 """
-Rocket League Live Dashboard – Desktop App (.exe)
+Rocket League Live Dashboard v1.1.0 – Desktop App (.exe)
 100 % Easy-Anti-Cheat-sicher: nutzt ausschließlich Rocket Leagues offizielle
 lokale Game Data API (TAStatsAPI.ini -> 127.0.0.1:49123).
+
+Neu in v1.1.0:
+- Coach / Stärken- & Schwächen-Analyse (Shooting, Defense, Boost-Management,
+  Tempo, Luftspiel, Ballbeteiligung) aus echten Live-Telemetrie-Daten
+- Karriere & Saison-Peaks: Automatisches Speichern des höchsten Rangs & Peak-MMR
+  pro Modus & Saison + Saison-Archiv (aktuelle Saison -> nächste Saison)
 """
 
 import datetime
@@ -20,11 +26,10 @@ from pathlib import Path
 
 import webview
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 RL_HOST = "127.0.0.1"
 RL_PORT = 49123
 
-# Ressourcen-Pfad (funktioniert sowohl als .py als auch in PyInstaller .exe)
 if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
     RES_DIR = Path(sys._MEIPASS)
 else:
@@ -33,7 +38,6 @@ else:
 UI_DIR = RES_DIR / "ui"
 RANKS_DIR = RES_DIR / "assets" / "ranks"
 
-# Persistenter Speicher in %APPDATA%\RL_Live_Dashboard\state.json
 APPDATA_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / "RL_Live_Dashboard"
 APPDATA_DIR.mkdir(parents=True, exist_ok=True)
 STATE_FILE = APPDATA_DIR / "state.json"
@@ -180,11 +184,6 @@ def get_documents_dirs() -> list[Path]:
 
 
 def ensure_rl_stats_api() -> str:
-    """
-    Aktiviert automatisch Rocket Leagues lokale StatsAPI (TAStatsAPI.ini),
-    damit Freunde nichts manuell bearbeiten müssen.
-    Rückgabe: 'already_active' | 'activated_now' | 'not_found'
-    """
     found_any = False
     activated_now = False
     already_active = False
@@ -306,6 +305,76 @@ def default_mode_entry(mmr: int) -> dict:
     }
 
 
+def clamp(v: float, lo: float = 0.0, hi: float = 100.0) -> int:
+    return int(round(max(lo, min(hi, v))))
+
+
+class MatchTelemetry:
+    """Sammelt echte Live-Telemetrie während eines laufenden Matches für die Coach-Analyse."""
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.ticks = 0
+        self.boost_sum = 0.0
+        self.low_boost_ticks = 0     # Boost < 10
+        self.high_boost_ticks = 0    # Boost >= 85
+        self.air_ticks = 0           # bOnGround == False
+        self.speed_sum = 0.0
+        self.slow_ticks = 0          # Speed < 0.20 (sehr langsam / Stillstand)
+        self.my_touches = 0
+        self.lobby_touches_avg = 0.0
+
+    def sample(self, me: dict, players: list[dict]):
+        self.ticks += 1
+        boost = float(me.get("Boost", 0))
+        self.boost_sum += boost
+        if boost < 10:
+            self.low_boost_ticks += 1
+        elif boost >= 85:
+            self.high_boost_ticks += 1
+
+        if not bool(me.get("bOnGround", True)):
+            self.air_ticks += 1
+
+        spd = float(me.get("Speed", 0))
+        self.speed_sum += spd
+        if spd < 0.20:
+            self.slow_ticks += 1
+
+        self.my_touches = max(self.my_touches, int(me.get("Touches", 0)))
+        if players:
+            self.lobby_touches_avg = sum(int(p.get("Touches", 0)) for p in players) / len(players)
+
+    def summarize(self, my_stats: dict, goals_against: int) -> dict:
+        t = max(1, self.ticks)
+        avg_boost = round(self.boost_sum / t, 1)
+        low_boost_pct = round((self.low_boost_ticks / t) * 100.0, 1)
+        high_boost_pct = round((self.high_boost_ticks / t) * 100.0, 1)
+        air_pct = round((self.air_ticks / t) * 100.0, 1)
+        avg_speed = round(self.speed_sum / t, 2)
+        slow_pct = round((self.slow_ticks / t) * 100.0, 1)
+        touch_ratio = round(self.my_touches / max(1.0, self.lobby_touches_avg), 2) if self.lobby_touches_avg > 0 else 1.0
+        return {
+            "goals": int(my_stats.get("goals", 0)),
+            "shots": int(my_stats.get("shots", 0)),
+            "assists": int(my_stats.get("assists", 0)),
+            "saves": int(my_stats.get("saves", 0)),
+            "demos": int(my_stats.get("demos", 0)),
+            "score_pts": int(my_stats.get("score", 0)),
+            "goals_against": int(goals_against),
+            "touches": self.my_touches,
+            "touch_ratio": touch_ratio,
+            "avg_boost": avg_boost,
+            "low_boost_pct": low_boost_pct,
+            "high_boost_pct": high_boost_pct,
+            "air_pct": air_pct,
+            "avg_speed": avg_speed,
+            "slow_pct": slow_pct,
+            "has_telemetry": self.ticks >= 15,
+        }
+
+
 class DashboardEngine:
     def __init__(self):
         self.lock = threading.Lock()
@@ -317,7 +386,14 @@ class DashboardEngine:
         self.active_mode = "2v2"
 
         self.modes: dict[str, dict] = {}
-        self.matches: list[dict] = []
+        self.matches: list[dict] = []          # Heutige Match-Historie
+        self.coach_history: list[dict] = []    # Dauerhafte Telemetrie-Historie (letzte 50 Matches)
+
+        # Karriere & Saison-Peaks (automatisch getrackt!)
+        self.current_season_name = "Aktuelle Saison"
+        self.current_season_peaks: dict[str, dict] = {}  # mode -> {"mmr": int, "date": str}
+        self.all_time_peaks: dict[str, dict] = {}        # mode -> {"mmr": int, "date": str}
+        self.past_seasons: list[dict] = []               # [{"name": "Letzte Saison", "ended": "...", "peaks": {mode: {"mmr": int}}}]
 
         # Live-Match-Zustand
         self.rl_connected = False
@@ -335,6 +411,7 @@ class DashboardEngine:
         self.my_boost = 0
         self.my_stats = {"score": 0, "goals": 0, "assists": 0, "saves": 0, "shots": 0, "demos": 0}
         self.players: list[dict] = []
+        self.telemetry = MatchTelemetry()
 
         self._load_state()
 
@@ -349,6 +426,16 @@ class DashboardEngine:
         if not m.get("mmr_history"):
             m["mmr_history"] = [m["start_mmr"]]
         return m
+
+    def _update_peaks(self, mode: str, mmr: int):
+        """Aktualisiert automatisch Saison-Peak und All-Time-Peak für den Modus."""
+        now_d = today_str()
+        sp = self.current_season_peaks.get(mode)
+        if not sp or mmr > int(sp.get("mmr", 0)):
+            self.current_season_peaks[mode] = {"mmr": int(mmr), "date": now_d}
+        ap = self.all_time_peaks.get(mode)
+        if not ap or mmr > int(ap.get("mmr", 0)):
+            self.all_time_peaks[mode] = {"mmr": int(mmr), "date": now_d}
 
     def _load_state(self):
         raw = {}
@@ -380,7 +467,6 @@ class DashboardEngine:
                 else:
                     self.modes[mode] = default_mode_entry(mmr_val)
         else:
-            # Neutrale Standardwerte für Erststart
             self.modes["1v1"] = default_mode_entry(600)
             self.modes["2v2"] = default_mode_entry(800)
             self.modes["3v3"] = default_mode_entry(800)
@@ -392,6 +478,16 @@ class DashboardEngine:
             self.matches = raw["matches"][:50]
         else:
             self.matches = []
+
+        self.coach_history = list(raw.get("coach_history", []))[:50]
+        self.current_season_name = raw.get("current_season_name", "Aktuelle Saison")
+        self.current_season_peaks = dict(raw.get("current_season_peaks", {}))
+        self.all_time_peaks = dict(raw.get("all_time_peaks", {}))
+        self.past_seasons = list(raw.get("past_seasons", []))[:12]
+
+        # Sicherstellen, dass für alle vorhandenen Modi mindestens das aktuelle MMR als Peak existiert
+        for m, d in self.modes.items():
+            self._update_peaks(m, d["mmr"])
 
         if existed:
             self._save_state()
@@ -405,6 +501,11 @@ class DashboardEngine:
                 "active_mode": self.active_mode,
                 "modes": self.modes,
                 "matches": self.matches[:50],
+                "coach_history": self.coach_history[:50],
+                "current_season_name": self.current_season_name,
+                "current_season_peaks": self.current_season_peaks,
+                "all_time_peaks": self.all_time_peaks,
+                "past_seasons": self.past_seasons[:12],
             }
             STATE_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         except Exception:
@@ -418,6 +519,7 @@ class DashboardEngine:
                     try:
                         v = max(0, min(3500, int(val)))
                         self.modes[m] = default_mode_entry(v)
+                        self._update_peaks(m, v)
                     except (ValueError, TypeError):
                         pass
             self.setup_done = True
@@ -440,6 +542,7 @@ class DashboardEngine:
             else:
                 m["mmr_history"].append(m["mmr"])
                 m["mmr_history"] = m["mmr_history"][-40:]
+            self._update_peaks(mode, m["mmr"])
             self.active_mode = mode
             self._save_state()
 
@@ -459,6 +562,48 @@ class DashboardEngine:
                 self.matches = [x for x in self.matches if x.get("mode") != mode]
             self._save_state()
 
+    def start_new_season(self, new_name: str = ""):
+        """Archiviert alle automatisch gesammelten Peaks der aktuellen Saison als 'Letzte Saison'."""
+        with self.lock:
+            archived = {
+                "name": self.current_season_name or "Vorherige Saison",
+                "ended": today_str(),
+                "peaks": {k: dict(v) for k, v in self.current_season_peaks.items()},
+            }
+            self.past_seasons.insert(0, archived)
+            self.past_seasons = self.past_seasons[:12]
+
+            self.current_season_name = (new_name or "").strip() or f"Saison ({today_str()[:7]})"
+            # Neue Saison startet mit aktuellem MMR als Start-Peak
+            self.current_season_peaks = {
+                m: {"mmr": d["mmr"], "date": today_str()} for m, d in self.modes.items()
+            }
+            self._save_state()
+
+    def set_last_season_peaks(self, name: str, peaks: dict):
+        """Erlaubt einmaliges Nachtragen der letzten Saison (vor App-Nutzung)."""
+        with self.lock:
+            cleaned = {}
+            for m, val in (peaks or {}).items():
+                if m in MODE_LABELS:
+                    try:
+                        v = max(0, min(3500, int(val)))
+                        cleaned[m] = {"mmr": v, "date": ""}
+                        self._update_peaks(m, v)
+                    except (ValueError, TypeError):
+                        pass
+            entry = {
+                "name": (name or "").strip() or "Letzte Saison",
+                "ended": "Manuell eingetragen",
+                "peaks": cleaned,
+            }
+            if self.past_seasons and self.past_seasons[0].get("ended") == "Manuell eingetragen":
+                self.past_seasons[0] = entry
+            else:
+                self.past_seasons.insert(0, entry)
+            self.past_seasons = self.past_seasons[:12]
+            self._save_state()
+
     def set_settings(self, player_name: str | None = None, autostart: bool | None = None):
         with self.lock:
             if player_name is not None:
@@ -467,7 +612,15 @@ class DashboardEngine:
                 set_autostart(bool(autostart))
             self._save_state()
 
-    def record_result(self, won: bool, guid: str | None = None, mmr_step: int = 9, score_str: str | None = None, pstats: dict | None = None):
+    def record_result(
+        self,
+        won: bool,
+        guid: str | None = None,
+        mmr_step: int = 9,
+        score_str: str | None = None,
+        pstats: dict | None = None,
+        coach_entry: dict | None = None,
+    ):
         with self.lock:
             if guid and guid in self.counted_guids:
                 return
@@ -486,8 +639,10 @@ class DashboardEngine:
             m["mmr"] = max(0, m["mmr"] + delta)
             m["mmr_history"].append(m["mmr"])
             m["mmr_history"] = m["mmr_history"][-40:]
+            self._update_peaks(self.active_mode, m["mmr"])
 
             st = pstats if pstats is not None else dict(self.my_stats)
+            goals_against = self.blue_score if self.my_team == 1 else self.orange_score
             if score_str is None:
                 if self.my_team == 1:
                     score_str = f"{self.orange_score} : {self.blue_score}"
@@ -508,7 +663,151 @@ class DashboardEngine:
                 "score_pts": int(st.get("score", 0)),
             })
             self.matches = self.matches[:50]
+
+            # Coach-Telemetrie dauerhaft speichern
+            ce = coach_entry if coach_entry is not None else self.telemetry.summarize(st, goals_against)
+            ce["mode"] = self.active_mode
+            ce["won"] = won
+            ce["date"] = today_str()
+            self.coach_history.insert(0, ce)
+            self.coach_history = self.coach_history[:50]
+            self.telemetry.reset()
+
             self._save_state()
+
+    def compute_coach_analysis(self) -> dict:
+        """Berechnet 6 echte Stärken-/Schwächen-Scores (0..100) + konkrete Tipps."""
+        hist = self.coach_history
+        n = len(hist)
+        if n == 0:
+            return {
+                "sample_count": 0,
+                "radar": {
+                    "shooting": 0,
+                    "defense": 0,
+                    "boost": 0,
+                    "speed": 0,
+                    "aerials": 0,
+                    "control": 0,
+                },
+                "metrics": {},
+                "strengths": [],
+                "weaknesses": [],
+            }
+
+        tot_goals = sum(x.get("goals", 0) for x in hist)
+        tot_shots = sum(x.get("shots", 0) for x in hist)
+        tot_assists = sum(x.get("assists", 0) for x in hist)
+        tot_saves = sum(x.get("saves", 0) for x in hist)
+        tot_ga = sum(x.get("goals_against", 2) for x in hist)
+        tot_demos = sum(x.get("demos", 0) for x in hist)
+
+        shot_pct = (tot_goals / max(1, tot_shots)) * 100.0 if tot_shots > 0 else 0.0
+        goals_pg = tot_goals / n
+        shots_pg = tot_shots / n
+        saves_pg = tot_saves / n
+        ga_pg = tot_ga / n
+        assists_pg = tot_assists / n
+        demos_pg = tot_demos / n
+
+        tele = [x for x in hist if x.get("has_telemetry")]
+        nt = len(tele)
+        if nt > 0:
+            avg_boost = sum(x.get("avg_boost", 45) for x in tele) / nt
+            low_boost_pct = sum(x.get("low_boost_pct", 15) for x in tele) / nt
+            high_boost_pct = sum(x.get("high_boost_pct", 20) for x in tele) / nt
+            air_pct = sum(x.get("air_pct", 18) for x in tele) / nt
+            avg_speed = sum(x.get("avg_speed", 0.55) for x in tele) / nt
+            slow_pct = sum(x.get("slow_pct", 12) for x in tele) / nt
+            touch_ratio = sum(x.get("touch_ratio", 1.0) for x in tele) / nt
+        else:
+            avg_boost, low_boost_pct, high_boost_pct = 48.0, 14.0, 22.0
+            air_pct, avg_speed, slow_pct, touch_ratio = 18.0, 0.58, 12.0, 1.0
+
+        # 6 Scores (0..100)
+        shooting_score = clamp(shot_pct * 1.45 + min(30, shots_pg * 7.5))
+        defense_score = clamp(55 + saves_pg * 15 - max(0, ga_pg - 1.5) * 14)
+        boost_score = clamp(92 - low_boost_pct * 2.4 - max(0, high_boost_pct - 32) * 1.2)
+        speed_score = clamp(avg_speed * 115 - slow_pct * 1.1 + 15)
+        aerial_score = clamp(air_pct * 3.1 + 12)
+        control_score = clamp(touch_ratio * 58 + assists_pg * 14 + demos_pg * 6)
+
+        radar = {
+            "shooting": shooting_score,
+            "defense": defense_score,
+            "boost": boost_score,
+            "speed": speed_score,
+            "aerials": aerial_score,
+            "control": control_score,
+        }
+
+        strengths = []
+        weaknesses = []
+
+        # Konkrete, ehrliche Tipps aus den Messwerten
+        if shot_pct >= 34 and goals_pg >= 1.5:
+            strengths.append(f"Eiskalter Abschluss: {shot_pct:.0f}% Schussquote ({goals_pg:.1f} Tore/Spiel).")
+        elif shots_pg >= 3.0 and shot_pct < 24:
+            weaknesses.append(f"Abschluss / Shooting: Viele Schüsse ({shots_pg:.1f}/Spiel), aber nur {shot_pct:.0f}% Quote – Fokus auf Platzierung & Power-Shots.")
+        elif shots_pg < 2.0:
+            weaknesses.append(f"Torgefahr: Nur {shots_pg:.1f} Schüsse pro Spiel – trau dich häufiger abzuziehen oder offensiver nachzurücken.")
+
+        if saves_pg >= 2.0 and ga_pg <= 2.2:
+            strengths.append(f"Stabile Verteidigung: {saves_pg:.1f} Saves/Spiel bei nur {ga_pg:.1f} Gegentoren.")
+        elif ga_pg >= 2.8 and saves_pg < 1.8:
+            weaknesses.append(f"Verteidigung: {ga_pg:.1f} Gegentore/Spiel bei {saves_pg:.1f} Saves – achte auf Shadow-Defense & Backpost-Rotation.")
+
+        if nt > 0:
+            if low_boost_pct >= 18:
+                weaknesses.append(f"Boost-Mangel: Du warst {low_boost_pct:.0f}% der Zeit unter 10 Boost – sammle mehr kleine Boost-Pads auf deinen Routen.")
+            elif high_boost_pct >= 38:
+                weaknesses.append(f"Boost-Nutzung: Du hattest {high_boost_pct:.0f}% der Zeit >85 Boost – nutze Boost aktiver fürs Tempo & Herausforderungen.")
+            else:
+                strengths.append(f"Starkes Boost-Management: Ø {avg_boost:.0f} Boost bei nur {low_boost_pct:.0f}% Leerlauf.")
+
+            if air_pct < 12:
+                weaknesses.append(f"Luftspiel / Aerials: Nur {air_pct:.0f}% Zeit in der Luft – trainiere Fast-Aerials & hohe Clears.")
+            elif air_pct >= 22:
+                strengths.append(f"Starkes Luftspiel: {air_pct:.0f}% Luft-Anteil in deinen Matches.")
+
+            if slow_pct >= 18:
+                weaknesses.append(f"Spieltempo / Bodenkontrolle: {slow_pct:.0f}% sehr langsames Tempo – halte dein Momentum mit Wavedashes & Powerslides.")
+            elif speed_score >= 72:
+                strengths.append("Hohes Spieltempo & gutes Momentum auf dem Feld.")
+
+            if touch_ratio < 0.82:
+                weaknesses.append(f"Ballführung / Beteiligung: Weniger Ballkontakte als der Lobby-Schnitt ({touch_ratio:.2f}x) – früher challengen & näher am Play bleiben.")
+            elif touch_ratio >= 1.12:
+                strengths.append(f"Hohe Ballpräsenz: {touch_ratio:.2f}x so viele Ballkontakte wie der Lobby-Schnitt.")
+
+        if not strengths:
+            best_k = max(radar, key=radar.get)
+            labels = {"shooting": "Shooting", "defense": "Verteidigung", "boost": "Boost-Management", "speed": "Tempo", "aerials": "Luftspiel", "control": "Ballkontrolle"}
+            strengths.append(f"Dein stärkster Bereich aktuell: {labels[best_k]} ({radar[best_k]}/100).")
+        if not weaknesses:
+            worst_k = min(radar, key=radar.get)
+            labels = {"shooting": "Shooting", "defense": "Verteidigung", "boost": "Boost-Management", "speed": "Tempo", "aerials": "Luftspiel", "control": "Ballkontrolle"}
+            weaknesses.append(f"Größtes Ausbaupotenzial aktuell: {labels[worst_k]} ({radar[worst_k]}/100).")
+
+        return {
+            "sample_count": n,
+            "telemetry_count": nt,
+            "radar": radar,
+            "metrics": {
+                "shot_pct": round(shot_pct, 1),
+                "goals_pg": round(goals_pg, 1),
+                "shots_pg": round(shots_pg, 1),
+                "saves_pg": round(saves_pg, 1),
+                "ga_pg": round(ga_pg, 1),
+                "avg_boost": round(avg_boost, 0),
+                "low_boost_pct": round(low_boost_pct, 1),
+                "air_pct": round(air_pct, 1),
+                "slow_pct": round(slow_pct, 1),
+                "touch_ratio": round(touch_ratio, 2),
+            },
+            "strengths": strengths[:4],
+            "weaknesses": weaknesses[:4],
+        }
 
     def handle_rl_event(self, obj: dict):
         ev = obj.get("Event") or obj.get("event")
@@ -534,6 +833,7 @@ class DashboardEngine:
                 if guid and guid != self.current_guid:
                     self.current_guid = guid
                     self.my_team = -1
+                    self.telemetry.reset()
 
                 self.playlist_id = playlist
                 self.in_match = bool(guid)
@@ -545,7 +845,6 @@ class DashboardEngine:
                         self._ensure_mode(new_mode)
                         self._save_state()
 
-                # Automatische Spielernamen-Erkennung aus Game.Target, falls noch leer!
                 target = game.get("Target") or {}
                 tname = (target.get("Name") or "").strip()
                 if not self.player_name and tname:
@@ -557,9 +856,11 @@ class DashboardEngine:
                     self.my_team = int(target["TeamNum"])
 
                 parsed_players = []
+                me_raw = None
                 for p in players:
                     is_me = bool(pname_low) and (p.get("Name", "").lower() == pname_low)
                     if is_me:
+                        me_raw = p
                         if "TeamNum" in p:
                             self.my_team = int(p["TeamNum"])
                         self.my_boost = int(round(float(p.get("Boost", 0))))
@@ -585,6 +886,10 @@ class DashboardEngine:
                     })
                 parsed_players.sort(key=lambda x: (-x["score"], x["name"].lower()))
                 self.players = parsed_players
+
+                # Live-Telemetrie für Coach-Analyse sammeln (nur während aktivem Spiel, nicht im Replay)
+                if me_raw and not bool(game.get("bReplay", False)) and not bool(game.get("bHasWinner", False)):
+                    self.telemetry.sample(me_raw, players)
 
                 for t in teams:
                     if t.get("TeamNum") == 0:
@@ -636,6 +941,7 @@ class DashboardEngine:
                 self.my_team = -1
                 self.players = []
                 self.ball_speed = 0
+                self.telemetry.reset()
 
     def rl_loop(self):
         decoder = json.JSONDecoder()
@@ -680,6 +986,21 @@ class DashboardEngine:
                     self.rl_connected = False
                     self.in_match = False
 
+    def _enrich_peaks(self, peaks_dict: dict) -> dict:
+        out = {}
+        for k in ["1v1", "2v2", "3v3", "hoops", "rumble", "dropshot", "snowday", "tournament"]:
+            if k in peaks_dict or k in ("1v1", "2v2", "3v3"):
+                entry = peaks_dict.get(k)
+                if entry and int(entry.get("mmr", 0)) > 0:
+                    mmr_v = int(entry["mmr"])
+                    out[k] = {
+                        "label": MODE_LABELS[k],
+                        "mmr": mmr_v,
+                        "date": entry.get("date", ""),
+                        "rank": mmr_to_rank(mmr_v, k),
+                    }
+        return out
+
     def get_snapshot(self) -> dict:
         with self.lock:
             cur = self._ensure_mode(self.active_mode)
@@ -707,6 +1028,14 @@ class DashboardEngine:
                         "losses": md["losses"],
                         "rank": ri,
                     }
+
+            past_enriched = []
+            for ps in self.past_seasons:
+                past_enriched.append({
+                    "name": ps.get("name", "Letzte Saison"),
+                    "ended": ps.get("ended", ""),
+                    "peaks": self._enrich_peaks(ps.get("peaks", {})),
+                })
 
             return {
                 "version": APP_VERSION,
@@ -749,6 +1078,13 @@ class DashboardEngine:
                     "players": self.players,
                 },
                 "matches": self.matches[:25],
+                "coach": self.compute_coach_analysis(),
+                "career": {
+                    "current_season_name": self.current_season_name,
+                    "current_peaks": self._enrich_peaks(self.current_season_peaks),
+                    "all_time_peaks": self._enrich_peaks(self.all_time_peaks),
+                    "past_seasons": past_enriched,
+                },
             }
 
 
@@ -815,6 +1151,10 @@ def make_handler(engine: DashboardEngine):
                 engine.set_mmr(body.get("mode", engine.active_mode), int(body.get("mmr", 800)))
             elif path == "/api/reset_session":
                 engine.reset_session(body.get("mode"))
+            elif path == "/api/new_season":
+                engine.start_new_season(body.get("name", ""))
+            elif path == "/api/set_last_season":
+                engine.set_last_season_peaks(body.get("name", "Letzte Saison"), body.get("peaks", {}))
             elif path == "/api/settings":
                 engine.set_settings(
                     player_name=body.get("player_name"),
@@ -822,10 +1162,29 @@ def make_handler(engine: DashboardEngine):
                 )
             elif path == "/api/sim_match":
                 won = bool(body.get("won", True))
+                demo_coach = {
+                    "goals": 2 if won else 1,
+                    "shots": 5,
+                    "assists": 1,
+                    "saves": 2 if won else 1,
+                    "demos": 1,
+                    "score_pts": 495 if won else 290,
+                    "goals_against": 1 if won else 3,
+                    "touches": 44,
+                    "touch_ratio": 1.12 if won else 0.85,
+                    "avg_boost": 47.0,
+                    "low_boost_pct": 14.0 if won else 22.0,
+                    "high_boost_pct": 18.0,
+                    "air_pct": 21.0 if won else 11.0,
+                    "avg_speed": 0.64 if won else 0.49,
+                    "slow_pct": 10.0 if won else 19.0,
+                    "has_telemetry": True,
+                }
                 engine.record_result(
                     won=won,
                     score_str="3 : 1" if won else "1 : 3",
-                    pstats={"goals": 2 if won else 1, "assists": 1, "saves": 2, "shots": 4, "score": 485 if won else 290},
+                    pstats={"goals": 2 if won else 1, "assists": 1, "saves": 2 if won else 1, "shots": 5, "score": 495 if won else 290},
+                    coach_entry=demo_coach,
                 )
             self._send_json(engine.get_snapshot())
 
@@ -847,11 +1206,11 @@ def main():
 
     url = f"http://127.0.0.1:{port}/"
     webview.create_window(
-        title="Rocket League Live Dashboard",
+        title=f"Rocket League Live Dashboard v{APP_VERSION}",
         url=url,
-        width=1240,
-        height=780,
-        min_size=(860, 600),
+        width=1280,
+        height=820,
+        min_size=(880, 620),
         background_color="#070a11",
     )
 

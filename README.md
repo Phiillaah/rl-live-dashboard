@@ -31,7 +31,9 @@
 - **Automatic Mode Detection:** Automatically detects `1v1`, `2v2`, `3v3`, `Hoops`, `Rumble`, `Dropshot`, `Snowday`, and `Tournaments` and switches to the matching rank thresholds & session stats.
 - **Live Match Telemetry:** Real-time scoreboard for both teams (points, goals, assists, saves, shots, demos, boost), match clock, overtime indicator, arena, ball speed (`km/h`), and live boost bar.
 - **Session Tracking & MMR Graph:** Automatically counts wins & losses (including forfeits), tracks win/loss streaks, averages per game, daily match history, and plots a live session MMR curve.
-- **Zero-Hassle Setup:** Automatically enables `TAStatsAPI.ini` on first launch, includes a multilingual Windows installer (13 languages), optional Windows autostart, and a clean first-run wizard.
+- **Coach / Strengths & Weaknesses (`v1.1.0`):** Analyzes live match telemetry (shooting accuracy, defense, boost management, speed/momentum, aerial time & ball presence) into a 6-axis radar chart with concrete improvement tips.
+- **Career & Season Peaks (`v1.1.0`):** Automatically tracks your highest rank & peak MMR per mode and archives finished seasons so you can compare your last season against the current one.
+- **Zero-Hassle Setup & Seamless Updates:** Automatically enables `TAStatsAPI.ini` on first launch, includes a multilingual Windows installer (13 languages), optional Windows autostart, and preserves your existing MMR, graph, and career data across updates.
 
 ---
 
